@@ -47,13 +47,15 @@ function ship() {
         if (shipDetail[index].hits == shipDetail[index].length) {
             shipDetail[index].isSunk = true;
             shipDetail[6]++
+            return shipDetail[index].name
         }
+        return 0
     };
 
     const hit = function (index) {
         shipDetail[index].hits++;
-        sunkChecker(index);
-        return shipDetail[index];
+        let name = sunkChecker(index);
+        return name;
     };
 
     const reqShip = function(index) {

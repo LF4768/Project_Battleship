@@ -14,20 +14,29 @@ function gameboard() {
     const boardInfo = function () {
         return board;
     };
+      
      
     const attackCood =  function(x,y) {
         if(x >= 10 || y >= 10) {
             return board;   
-        } else {
+        } else { 
             if (board[x][y] == null) {
                 return "already hit"
             } else if (board[x][y] == 5) {
                 board[x][y] = null;
-                return board;
+                return "miss"
             } else {
-                ships.hit(board[x][y]);
+                let shipName = ships.hit(board[x][y]);
                 board[x][y] = null;
-                return ships.shipInfo();
+                if(ships.shipInfo()[6] == 5) {
+                    return 1;  
+                }
+                if(shipName == 0) {
+                    return "hit"
+                } else {
+                    console.log(shipName +  "Sunk");
+                    return "hit"
+                }
             }
         }
     }
@@ -52,19 +61,16 @@ function gameboard() {
                 }
                 ships.reqShip(index).isPlaced = true;
                 ships.shipInfo()[5]++     
+                if(ships.shipInfo()[5]  == 5)  {
+                    return 1; 
+                }
             }
-            return "placed"
+            return 0;
         }
     }
 
     return { boardInfo, attackCood, placeShip };
 }
-
-  
-let start = gameboard();
-start.placeShip(0,0,0)
-console.log(start.boardInfo())
-console.log(start.attackCood(0,0))
 
 module.exports = gameboard;
 
