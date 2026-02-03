@@ -7,6 +7,12 @@ body {
     align-items:center;
 }
   
+
+.step-info {
+    font-size:24px;
+}
+
+
 .grid {
     height:70%;
     width:70%;

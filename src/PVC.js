@@ -40,10 +40,22 @@ function controller() {
 
     const round = function(pos1,pos2) {
         let playerToken = playerAttack(pos1,pos2)
+        if(playerToken == "hit") {
+            return [playerToken,null,null]
+        }
         let cpuToken = cpuAttack();
+        let cpuMoves = [];
         while(cpuToken[2] == "already hit") {
             cpuToken = cpuAttack()
         } 
+        cpuMoves.push(cpuToken)
+        while(cpuToken[2] == "hit") {
+            cpuToken = cpuAttack();
+            while(cpuToken[2] == "already hit") {
+                cpuToken = cpuAttack()
+            } 
+            cpuMoves.push(cpuToken)
+        }
         console.log(playerBoard.boardInfo())
         console.log(cpuBoard.boardInfo())
         if(playerToken ==  1) {
@@ -51,7 +63,7 @@ function controller() {
         } else if (cpuToken == 1) {
             console.log("Cpu Wins")
         }
-        return [playerToken,cpuToken]
+        return [playerToken,cpuMoves]
     }
 
     return {playerShips,computerShips,round}

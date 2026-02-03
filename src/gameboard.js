@@ -34,8 +34,7 @@ function gameboard() {
                 if(shipName == 0) {
                     return "hit"
                 } else {
-                    console.log(shipName +  "Sunk");
-                    return "hit"
+                    return `${shipName} Sunk`
                 }
             }
         }

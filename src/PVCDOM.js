@@ -9,6 +9,9 @@ function implementation() {
         let index  = 0
         let pos = [];
         const grid = document.createElement("div")
+        const text = document.createElement("p")
+        text.classList.add("step-info")
+        body.appendChild(text)
         grid.classList.add("grid")
         body.appendChild(grid)
         console.log("Place " + ships().shipInfo()[index].name + ": ")
@@ -26,15 +29,18 @@ function implementation() {
         const button = document.createElement("Button")
         button.classList.add("confirm-btn")
         button.textContent = "Confirm"
+        text.textContent = `Place Your ${ships().shipInfo()[index].name} (${ships().shipInfo()[index].length} spaces)`
         button.addEventListener("click", () => {
             let token = functions.playerShips(index,pos[0],pos[1])
             if(token == 0) {
                 index++
+                text.textContent = `Place Your ${ships().shipInfo()[index].name} (${ships().shipInfo()[index].length} spaces)`
             } else if (token == 1) {
                 functions.computerShips();
                 gamePhase()
+            } else {
+                text.textContent = "Ship already placed here!"
             }
-            console.log("Place " + ships().shipInfo()[index].name + ": ")
         })
         body.appendChild(button)
         
@@ -45,6 +51,9 @@ function implementation() {
         while(body.firstChild) {
             body.removeChild(body.firstChild)
         }
+        const text = document.createElement("p")
+        text.textContent = "Select the cell and click the attack button"
+        body.appendChild(text)
         const content = document.createElement("div")
         content.classList.add("content")
         const playerGrid = document.createElement("div")
@@ -83,21 +92,34 @@ function implementation() {
         btn.addEventListener("click", () => {
             let token = functions.round(pos[0],pos[1])
             if(token[0] == "already hit") {
-
+                text.textContent = "Select a different cell"
             } else {
                 if(token[0] == "miss") {
                     selected.classList.add("miss")
                 } else if (token[0] == "hit") {
                     selected.classList.add("hit")
+                    text.innerHTML = `Player ${token[0]}`
+                    return null;
+                } else {
+                    selected.classList.add("hit")
+                    text.textContent = `Computer's ${token[0]}`
+                    return null;
                 }
-                let comChoice = `${token[1][0]}${token[1][1]}`
-                const comCell = document.querySelector(`.cell-${comChoice}`)
-                if(token[1][2] == "miss") {
-                    comCell.classList.add("miss")
-                } else if(token[1][2] == "hit") {
-                    comCell.classList.add("hit")
-                } 
+                token[1].forEach(function(item) {
+                    setTimeout(function() {
+                        const comChoice = `${item[0]}${item[1]}`
+                        const comCell = document.querySelector(`.cell-${comChoice}`)
+                        if(item[2] == "miss") {
+                            comCell.classList.add("miss")
+                        } else if(item[2] == "hit") {
+                            comCell.classList.add("hit")
+                        }  else {
+                            comCell.classList.add("hit")
+                        }
+                    },1000)
+                })
             }
+            text.innerHTML = `Player ${token[0]} <br> Computer ${token[1][0][2]}`
         }
         )
         body.appendChild(btn)
@@ -106,4 +128,4 @@ function implementation() {
 }
 
 let start = implementation()
-start.gamePhase()
+start.placementPhase()
