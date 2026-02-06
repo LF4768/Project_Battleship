@@ -100,26 +100,39 @@ function implementation() {
                     selected.classList.add("hit")
                     text.innerHTML = `Player ${token[0]}`
                     return null;
+                }else if(token[0] == 'won') {
+                    text.textContent = "Player Won"
+                    btn.disabled = true
+                    return null
                 } else {
                     selected.classList.add("hit")
                     text.textContent = `Computer's ${token[0]}`
                     return null;
                 }
+                btn.disabled = true;
+                text.innerHTML = `Player ${token[0]}`
+                console.log(token)
                 token[1].forEach(function(item) {
                     setTimeout(function() {
+                        text.innerHTML += `<br> Computer ${item[2]}`
                         const comChoice = `${item[0]}${item[1]}`
                         const comCell = document.querySelector(`.cell-${comChoice}`)
                         if(item[2] == "miss") {
                             comCell.classList.add("miss")
                         } else if(item[2] == "hit") {
                             comCell.classList.add("hit")
+                        }else if(item[2] == "won") {
+                            text.textContent = "Computer Won"
+                            btn.disabled = true
+                            return null
                         }  else {
+                            text.textContent = `Player's ${item[2]}`
                             comCell.classList.add("hit")
                         }
+                        btn.disabled = false;
                     },1000)
                 })
             }
-            text.innerHTML = `Player ${token[0]} <br> Computer ${token[1][0][2]}`
         }
         )
         body.appendChild(btn)

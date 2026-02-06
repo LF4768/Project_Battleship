@@ -29,7 +29,7 @@ function gameboard() {
                 let shipName = ships.hit(board[x][y]);
                 board[x][y] = null;
                 if(ships.shipInfo()[6] == 5) {
-                    return 1;  
+                    return "won";  
                 }
                 if(shipName == 0) {
                     return "hit"

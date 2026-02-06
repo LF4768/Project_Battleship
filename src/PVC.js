@@ -24,7 +24,6 @@ function controller() {
         console.log(cpuBoard.boardInfo())   
     }
 
-    console.log("Player's turn")
 
     const playerAttack  =  function(pos1,pos2) {
         token = cpuBoard.attackCood(pos1,pos2);
@@ -45,11 +44,8 @@ function controller() {
         }
         let cpuToken = cpuAttack();
         let cpuMoves = [];
-        while(cpuToken[2] == "already hit") {
-            cpuToken = cpuAttack()
-        } 
         cpuMoves.push(cpuToken)
-        while(cpuToken[2] == "hit") {
+        while(cpuToken[2] != "miss") {
             cpuToken = cpuAttack();
             while(cpuToken[2] == "already hit") {
                 cpuToken = cpuAttack()
@@ -58,11 +54,6 @@ function controller() {
         }
         console.log(playerBoard.boardInfo())
         console.log(cpuBoard.boardInfo())
-        if(playerToken ==  1) {
-            console.log("Player Wins")
-        } else if (cpuToken == 1) {
-            console.log("Cpu Wins")
-        }
         return [playerToken,cpuMoves]
     }
 
