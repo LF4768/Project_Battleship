@@ -18,7 +18,8 @@ function implementation() {
         for(let i = 0; i < 10; i++) {
             for(let j =  0; j <10; j++) {
                 let cell = document.createElement("div")
-                cell.classList.add("cell")
+                cell.classList.add(`cell-${i}${j}`)
+                cell.classList.add(`cell`)
                 cell.addEventListener("click",  () =>   {
                     pos[0] = i
                     pos[1] = j
@@ -33,6 +34,10 @@ function implementation() {
         button.addEventListener("click", () => {
             let token = functions.playerShips(index,pos[0],pos[1])
             if(token == 0) {
+                for(let i = 0; i < ships().shipInfo()[index].length; i++) {
+                    let cell = document.querySelector(`.cell-${pos[0]}${pos[1] + i}`)
+                    cell.classList.add("shipCell")
+                }
                 index++
                 text.textContent = `Place Your ${ships().shipInfo()[index].name} (${ships().shipInfo()[index].length} spaces)`
             } else if (token == 1) {
@@ -86,6 +91,7 @@ function implementation() {
         content.appendChild(playerGrid)
         body.appendChild(content)
 
+        text.textContent = "Player's turn"
         const btn = document.createElement("button")
         btn.classList.add("confirm-btn")
         btn.textContent = "Attack"
@@ -111,10 +117,11 @@ function implementation() {
                 }
                 btn.disabled = true;
                 text.innerHTML = `Player ${token[0]}`
+                text.innerHTML += "<br>Computer's turn"
                 console.log(token)
                 token[1].forEach(function(item) {
                     setTimeout(function() {
-                        text.innerHTML += `<br> Computer ${item[2]}`
+                        text.innerHTML += `<br>Computer ${item[2]}`
                         const comChoice = `${item[0]}${item[1]}`
                         const comCell = document.querySelector(`.cell-${comChoice}`)
                         if(item[2] == "miss") {
@@ -130,7 +137,7 @@ function implementation() {
                             comCell.classList.add("hit")
                         }
                         btn.disabled = false;
-                    },1000)
+                    },3000)
                 })
             }
         }

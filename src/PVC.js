@@ -15,9 +15,10 @@ function controller() {
     }
     const  computerShips = function() {
         let token =  -1
-        for(let i = 0; i <  5 ; i++) {
+        for(let i = 0; i <  5; i++) {
             token = cpuBoard.placeShip(i,Math.floor(Math.random() * 10),Math.floor(Math.random() * 10))
-            while(token != 0) {
+            console.log(token)
+            while(token != 0 && token != 1) {
                 token = cpuBoard.placeShip(i,Math.floor(Math.random() * 10),Math.floor(Math.random() * 10))
             }
         } 
