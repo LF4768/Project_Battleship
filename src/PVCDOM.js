@@ -6,7 +6,9 @@ const body = document.querySelector("body")
 function implementation() {
     let functions = game();
     const placementPhase = function() {
+        let axis = 0;
         let index  = 0
+        let selectedCell = []
         let pos = [];
         const grid = document.createElement("div")
         const text = document.createElement("p")
@@ -14,7 +16,6 @@ function implementation() {
         body.appendChild(text)
         grid.classList.add("grid")
         body.appendChild(grid)
-        console.log("Place " + ships().shipInfo()[index].name + ": ")
         for(let i = 0; i < 10; i++) {
             for(let j =  0; j <10; j++) {
                 let cell = document.createElement("div")
@@ -23,6 +24,33 @@ function implementation() {
                 cell.addEventListener("click",  () =>   {
                     pos[0] = i
                     pos[1] = j
+                if(axis == 0) {
+                    if(pos[1] + ships().shipInfo().length - (index + 2) > 10) {
+                        text.textContent = "Not Enough Space"
+                    } else {   
+                        selectedCell.forEach((item) => {
+                            item.classList.remove("selectedCell")
+                        })
+                        for(let i = 0; i < ships().shipInfo()[index].length; i++) {
+                            let cell = document.querySelector(`.cell-${pos[0]}${pos[1] + i}`)
+                            cell.classList.add("selectedCell")
+                            selectedCell.push(cell)
+                        }
+                    }
+                } else {
+                    if(pos[0] + ships().shipInfo().length - (index + 2) > 10) {
+                        text.textContent = "Not Enough Space"
+                    } else {
+                        selectedCell.forEach((item) => {
+                            item.classList.remove("selectedCell")
+                        })
+                        for(let i = 0; i < ships().shipInfo()[index].length; i++) {
+                            let cell = document.querySelector(`.cell-${pos[0] + i}${pos[1]}`)
+                            cell.classList.add("selectedCell")
+                            selectedCell.push(cell)
+                        }
+                    }
+                }
                 })
                 grid.appendChild(cell)
             }
@@ -30,13 +58,67 @@ function implementation() {
         const button = document.createElement("Button")
         button.classList.add("confirm-btn")
         button.textContent = "Confirm"
+        const axisButton = document.createElement("Button")
+        axisButton.classList.add("confirm-btn")
+        axisButton.textContent = "Change Direction"
+        axisButton.addEventListener("click", () => {
+            if(selectedCell.length == 0) {
+                text.textContent = "Please choose a cell"
+            } else {
+                if(axis == 1) {
+                    if (pos[1] + ships().shipInfo().length - (index + 2) > 10) {
+                        text.textContent = "Not enough space to rotate"
+                        return null;
+                    } else {
+                        selectedCell.forEach((item) => {
+                            item.classList.remove("selectedCell")
+                        })
+                        for(let i = 0; i < ships().shipInfo()[index].length; i++) {
+                            let cell = document.querySelector(`.cell-${pos[0]}${pos[1] + i}`)
+                            cell.classList.add("selectedCell")
+                            selectedCell.push(cell)
+                        }
+
+                    }
+                } else {
+                    if (pos[0] + ships().shipInfo().length - (index + 2) > 10) {
+                        text.textContent = "Not enough space to rotate"
+                        return null;
+                    } else {
+                        selectedCell.forEach((item) => {
+                            item.classList.remove("selectedCell")
+                        })
+                        for(let i = 0; i < ships().shipInfo()[index].length; i++) {
+                            let cell = document.querySelector(`.cell-${pos[0] + i}${pos[1]}`)
+                            cell.classList.add("selectedCell")
+                            selectedCell.push(cell)
+                        }
+                    }
+                }
+            }
+            axis = axis ==  0 ? 1 : 0;
+        })
         text.textContent = `Place Your ${ships().shipInfo()[index].name} (${ships().shipInfo()[index].length} spaces)`
         button.addEventListener("click", () => {
-            let token = functions.playerShips(index,pos[0],pos[1])
+            if(selectedCell.length == 0) {
+                text.textContent = "Please select a block"
+                return null
+            }
+            let token = functions.playerShips(index,pos[0],pos[1], axis)
             if(token == 0) {
-                for(let i = 0; i < ships().shipInfo()[index].length; i++) {
-                    let cell = document.querySelector(`.cell-${pos[0]}${pos[1] + i}`)
-                    cell.classList.add("shipCell")
+                selectedCell = []
+                if(axis == 0) {
+                    for(let i = 0; i < ships().shipInfo()[index].length; i++) {
+                        let cell = document.querySelector(`.cell-${pos[0]}${pos[1] + i}`)
+                        cell.classList.add("shipCell")
+                        cell.classList.remove("selectedCell")
+                    }
+                } else {
+                    for(let i = 0; i < ships().shipInfo()[index].length; i++) {
+                        let cell = document.querySelector(`.cell-${pos[0] + i}${pos[1]}`)
+                        cell.classList.remove("selectedCells")
+                        cell.classList.add("shipCell")
+                    }
                 }
                 index++
                 text.textContent = `Place Your ${ships().shipInfo()[index].name} (${ships().shipInfo()[index].length} spaces)`
@@ -44,9 +126,11 @@ function implementation() {
                 functions.computerShips();
                 gamePhase()
             } else {
-                text.textContent = "Ship already placed here!"
+                text.textContent = token
             }
+            axis = 0
         })
+        body.appendChild(axisButton)
         body.appendChild(button)
         
     }
@@ -118,7 +202,6 @@ function implementation() {
                 btn.disabled = true;
                 text.innerHTML = `Player ${token[0]}`
                 text.innerHTML += "<br>Computer's turn"
-                console.log(token)
                 token[1].forEach(function(item) {
                     setTimeout(function() {
                         text.innerHTML += `<br>Computer ${item[2]}`

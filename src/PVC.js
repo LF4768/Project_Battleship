@@ -7,17 +7,14 @@ function controller() {
     let cpuBoard = board();
     console.log("Player place your ships")
     let token = -1
-    const playerShips = function(index,pos1,pos2) {
-        token = playerBoard.placeShip(index,pos1,pos2);
-        console.log(token)
-        console.log(playerBoard.boardInfo())
+    const playerShips = function(index,pos1,pos2, axis) {
+        token = playerBoard.placeShip(index,pos1,pos2, axis);
         return token;
     }
     const  computerShips = function() {
         let token =  -1
         for(let i = 0; i <  5; i++) {
-            token = cpuBoard.placeShip(i,Math.floor(Math.random() * 10),Math.floor(Math.random() * 10))
-            console.log(token)
+            token = cpuBoard.placeShip(i,Math.floor(Math.random() * 10),Math.floor(Math.random() * 10), Math.floor(Math.random() * 2))
             while(token != 0 && token != 1) {
                 token = cpuBoard.placeShip(i,Math.floor(Math.random() * 10),Math.floor(Math.random() * 10))
             }

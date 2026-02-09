@@ -40,14 +40,10 @@ function gameboard() {
         }
     }
      
-    const placeShip = function(index,pos1,pos2) {
-        if(pos1 >= 10  || pos2 >= 10) {
-            return "invalid position"
-        } else if (index > 4 || index <  0) {
-            return "invalid index"
-        } else  {
+    const placeShip = function(index,pos1,pos2, axis) {
+        if(axis == 0) {
             if(pos2 + ships.reqShip(index).length > 10) {
-                return "cannot be placed here"
+                return "Cannot be placed here"
             } else {
                 for(let i = 0; i < ships.reqShip(index).length; i++) {
                     if (board[pos1][pos2 +  i]  != 5) { 
@@ -58,14 +54,28 @@ function gameboard() {
                 for(let i = 0; i < ships.reqShip(index).length; i++) {
                     board[pos1][pos2 +  i]  = index 
                 }
-                ships.reqShip(index).isPlaced = true;
-                ships.shipInfo()[5]++     
-                if(ships.shipInfo()[5]  == 5)  {
-                    return 1; 
-                }
             }
-            return 0;
+        } else {
+            if(pos1 + ships.reqShip(index).length > 10) {
+                return "Cannot Be Placed Here"
+            } else {
+                for(let i = 0; i < ships.reqShip(index).length; i++) {
+                    if (board[pos1 + i][pos2]  != 5) { 
+                        return "ship already placed here"
+                    }
+                }
+
+                for(let i = 0; i < ships.reqShip(index).length; i++) {
+                    board[pos1 + i][pos2]  = index 
+                }      
+            }              
         }
+        ships.reqShip(index).isPlaced = true;
+        ships.shipInfo()[5]++     
+        if(ships.shipInfo()[5]  == 5)  {
+            return 1; 
+        }
+        return 0;
     }
 
     return { boardInfo, attackCood, placeShip };
