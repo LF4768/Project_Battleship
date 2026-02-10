@@ -1,5 +1,4 @@
 const board = require("./gameboard")
-const ships = require("./ships")
 
 
 function controller() {
@@ -50,8 +49,6 @@ function controller() {
             } 
             cpuMoves.push(cpuToken)
         }
-        console.log(playerBoard.boardInfo())
-        console.log(cpuBoard.boardInfo())
         return [playerToken,cpuMoves]
     }
 
