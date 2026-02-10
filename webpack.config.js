@@ -4,7 +4,7 @@ const HtmlWebpackPlugin = require("html-webpack-plugin");
 
 module.exports = {
   mode: "development",
-  entry: "./src/PVCDOM.js",
+  entry: "./src/PVP.js",
   output: {
     filename: "main.js",
     path: path.resolve(__dirname, "dist"),
