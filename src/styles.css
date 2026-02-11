@@ -54,6 +54,10 @@ body {
     background-color: lightblue;
 }
 
+.player-one-cell {
+    pointer-events: none;
+}
+
 
 .shipCell {
     background-color: blue;

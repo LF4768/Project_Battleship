@@ -4,11 +4,13 @@ function controller() {
     let players = [
         {
             name: "player one",
-            board: board()
+            board: board(),
+            placed: false
         },
         {
             name: "player two",
-            board: board()
+            board: board(),
+            placed: false
         }
     ]
 
@@ -34,8 +36,16 @@ function controller() {
     const playerShips = function(index,pos1,pos2, axis) {
         token = currentTurn.board.placeShip(index,pos1,pos2, axis);
         if(token == 1) {
+            currentPlayer().placed = true
             playerChange()
         }
+        console.log(currentPlayer().board.boardInfo())
+
+        if(players[0].placed == true && players[1].placed == true) {
+            return "complete"
+        }
+
+
         return token;
     }
 
@@ -49,8 +59,10 @@ function controller() {
             let currentToken = playerAttack(pos1,pos2)
             if(currentToken == "miss") {
                 playerChange()
+            } else if (currentToken == "won") {
+                return `${currentPlayer.name} won!`
             }
-
+            return currentToken
 
     /**     let playerToken = playerAttack(pos1,pos2)
         if(playerToken == "hit") {
@@ -71,15 +83,7 @@ function controller() {
 
 
 
-    return {playerChange, playerShips, currentPlayer, playerAttack, players}
+    return {playerShips,playerAttack, round,currentPlayer}
 }
 
-start = controller()
-console.log(start.playerShips(0,0,0,0))
-console.log(start.playerShips(1,1,0,0))
-console.log(start.playerShips(2,2,0,0))
-console.log(start.playerShips(3,3,0,0))
-console.log(start.currentPlayer().board.boardInfo())
-console.log(start.playerShips(4,4,0,0))
-console.log(start.playerAttack(0,0))
-console.log(start.players[0].board.boardInfo())
+module.exports = controller;
