@@ -8,6 +8,7 @@ function controller() {
     let token = -1
     const playerShips = function(index,pos1,pos2, axis) {
         token = playerBoard.placeShip(index,pos1,pos2, axis);
+        console.log(playerBoard.boardInfo())   
         return token;
     }
     const  computerShips = function() {
@@ -17,8 +18,7 @@ function controller() {
             while(token != 0 && token != 1) {
                 token = cpuBoard.placeShip(i,Math.floor(Math.random() * 10),Math.floor(Math.random() * 10))
             }
-        } 
-        console.log(cpuBoard.boardInfo())   
+        }    
     }
 
 

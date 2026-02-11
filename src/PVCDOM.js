@@ -156,7 +156,11 @@ function implementation() {
                 cell.addEventListener("click", (item) =>{
                     pos[0] = i
                     pos[1] = j 
+                    if(selected != "") {
+                        selected.classList.remove("shipCell")
+                    }
                     selected = item.target
+                    selected.classList.add("shipCell")
                 })
                 comGrid.appendChild(cell)
                 
@@ -184,6 +188,7 @@ function implementation() {
             if(token[0] == "already hit") {
                 text.textContent = "Select a different cell"
             } else {
+                selected.classList.remove("shipCell")
                 if(token[0] == "miss") {
                     selected.classList.add("miss")
                 } else if (token[0] == "hit") {
