@@ -146,6 +146,7 @@ function implementation() {
     const gamePhase = function() {    
         let pos = []  
         let selected = ""
+        let isLeftGridDisabled = false
         while(body.firstChild) {
             body.removeChild(body.firstChild)
         }
@@ -156,12 +157,15 @@ function implementation() {
         const playerTwoGrid = document.createElement("div")
         playerTwoGrid.classList.add("grid")
         const playerOneGrid = document.createElement("div")
+        playerOneGrid.classList.add("playerOneGrid")
         playerOneGrid.classList.add("grid")
+        playerOneGrid.classList.add("disable-div")
+        playerTwoGrid.classList.add("playerTwoGrid")
         for(let i = 0; i < 10; i++) {
             for(let j =  0; j <10; j++) {
                 let cell = document.createElement("div")
                 cell.classList.add('player-two-cell')
-                cell.classList.add('cell')
+                cell.classList.add('cell') 
                 cell.addEventListener("click", (item) =>{
                     pos[0] = i
                     pos[1] = j 
@@ -180,65 +184,81 @@ function implementation() {
                 let cell = document.createElement("div")
                 cell.classList.add('player-one-cell')
                 cell.classList.add('cell')
-                cell.classList.add(`cell-${i}${j}`)
+                cell.addEventListener("click", (item) =>{
+                    pos[0] = i
+                    pos[1] = j 
+                    if(selected != "") {
+                        selected.classList.remove("shipCell")
+                    }
+                    selected = item.target
+                    selected.classList.add("shipCell")
+                })
                 playerTwoGrid.appendChild(cell)
                 
             }
         } 
-        content.appendChild(playerOneGrid)
         content.appendChild(playerTwoGrid)
+        content.appendChild(playerOneGrid)
         body.appendChild(content)
 
-        text.textContent = `${functions.currentPlayer.name} turn`
+        text.textContent = `${functions.currentPlayer().name} turn`
         const btn = document.createElement("button")
         btn.classList.add("confirm-btn")
         btn.textContent = "Attack"
         btn.addEventListener("click", () => {
-            let token = functions.round(pos[0],pos[1])
-            if(token[0] == "already hit") {
-                text.textContent = "Select a different cell"
+            // let token = functions.round(pos[0],pos[1])
+            // if(token[0] == "already hit") {
+            //     text.textContent = "Select a different cell"
+            // } else {
+            //     if(token[0] == "miss") {
+            //         selected.classList.add("miss")
+            //     } else if (token[0] == "hit") {
+            //         selected.classList.add("hit")
+            //         text.innerHTML = `Player ${token[0]}`
+            //         return null;
+            //     }else if(token[0] == 'won') {
+            //         text.textContent = "Player Won"
+            //         btn.disabled = true
+            //         return null
+            //     } else {
+            //         selected.classList.add("hit")
+            //         text.textContent = `Computer's ${token[0]}`
+            //         return null;
+            //     }
+            //     btn.disabled = true;
+            //     text.innerHTML = `Player ${token[0]}`
+            //     text.innerHTML += "<br>Computer's turn"
+            //     token[1].forEach(function(item) {
+            //         setTimeout(function() {
+            //             text.innerHTML += `<br>Computer ${item[2]}`
+            //             const comChoice = `${item[0]}${item[1]}`
+            //             const comCell = document.querySelector(`.cell-${comChoice}`)
+            //             if(item[2] == "miss") {
+            //                 comCell.classList.add("miss")
+            //             } else if(item[2] == "hit") {
+            //                 comCell.classList.add("hit")
+            //             }else if(item[2] == "won") {
+            //                 text.textContent = "Computer Won"
+            //                 btn.disabled = true
+            //                 return null
+            //             }  else {
+            //                 text.textContent = `Player's ${item[2]}`
+            //                 comCell.classList.add("hit")
+            //             }
+            //             btn.disabled = false;
+            //         },3000)
+            //     })
+            // }
+            if(isLeftGridDisabled == false) {
+                playerOneGrid.classList.toggle("disable-div")
+                playerTwoGrid.classList.toggle("disable-div")
+                isLeftGridDisabled = true
             } else {
-                if(token[0] == "miss") {
-                    selected.classList.add("miss")
-                } else if (token[0] == "hit") {
-                    selected.classList.add("hit")
-                    text.innerHTML = `Player ${token[0]}`
-                    return null;
-                }else if(token[0] == 'won') {
-                    text.textContent = "Player Won"
-                    btn.disabled = true
-                    return null
-                } else {
-                    selected.classList.add("hit")
-                    text.textContent = `Computer's ${token[0]}`
-                    return null;
-                }
-                btn.disabled = true;
-                text.innerHTML = `Player ${token[0]}`
-                text.innerHTML += "<br>Computer's turn"
-                token[1].forEach(function(item) {
-                    setTimeout(function() {
-                        text.innerHTML += `<br>Computer ${item[2]}`
-                        const comChoice = `${item[0]}${item[1]}`
-                        const comCell = document.querySelector(`.cell-${comChoice}`)
-                        if(item[2] == "miss") {
-                            comCell.classList.add("miss")
-                        } else if(item[2] == "hit") {
-                            comCell.classList.add("hit")
-                        }else if(item[2] == "won") {
-                            text.textContent = "Computer Won"
-                            btn.disabled = true
-                            return null
-                        }  else {
-                            text.textContent = `Player's ${item[2]}`
-                            comCell.classList.add("hit")
-                        }
-                        btn.disabled = false;
-                    },3000)
-                })
+                playerOneGrid.classList.toggle("disable-div")
+                playerTwoGrid.classList.toggle("disable-div")
+                isLeftGridDisabled = false
             }
-        }
-        )
+        })
         body.appendChild(btn)
     }
     return {placementPhase, gamePhase}
