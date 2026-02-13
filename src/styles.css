@@ -6,7 +6,15 @@ body {
     justify-content: center;
     align-items:center;
 }
-  
+
+
+.header {
+    width:100%;
+    height:15%;
+    display:flex;
+    
+}
+
 
 .step-info {
     font-size:24px;

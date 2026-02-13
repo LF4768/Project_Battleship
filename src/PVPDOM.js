@@ -1,21 +1,34 @@
 const game = require("./PVP")
 const ships = require("./ships")
 import  "./styles.css"
+import { homePage } from "."
 const body = document.querySelector("body")
 
-function implementation() {
+export function pvpImplementation() {
     let functions = game();
     const placementPhase = function() {
+        while(body.firstChild) {
+            body.removeChild(body.firstChild)
+        }
         let axis = 0;
         let index  = 0
         let selectedCell = []
         let pos = [];
         const grid = document.createElement("div")
-        const text = document.createElement("p")
-        text.classList.add("step-info")
-        body.appendChild(text)
-        grid.classList.add("grid")
-        body.appendChild(grid)
+        const top = document.createElement("div")
+                top.classList.add("header")
+                const text = document.createElement("p")
+                text.classList.add("step-info")
+                const backBtn = document.createElement("button")
+                backBtn.textContent = "Back"
+                backBtn.addEventListener("click", () => {
+                    homePage()
+                })
+                top.appendChild(backBtn)
+                top.appendChild(text)
+                grid.classList.add("grid")
+                body.appendChild(top)
+                body.appendChild(grid)
         for(let i = 0; i < 10; i++) {
             for(let j =  0; j < 10; j++) {
                 let cell = document.createElement("div")
@@ -25,7 +38,7 @@ function implementation() {
                     pos[0] = i
                     pos[1] = j
                 if(axis == 0) {
-                    if(pos[1] + ships().shipInfo().length - (index + 2) > 10) {
+                    if(pos[1] + ships().shipInfo()[index].length > 10) {
                         text.textContent = "Not Enough Space"
                     } else {   
                         selectedCell.forEach((item) => {
@@ -38,7 +51,8 @@ function implementation() {
                         }
                     }
                 } else {
-                    if(pos[0] + ships().shipInfo().length - (index + 2) > 10) {
+                    console.log(pos[0] + ships().shipInfo()[index].length )
+                    if(pos[0] + ships().shipInfo()[index].length > 10) {
                         text.textContent = "Not Enough Space"
                     } else {
                         selectedCell.forEach((item) => {
@@ -116,7 +130,7 @@ function implementation() {
                 } else {
                     for(let i = 0; i < ships().shipInfo()[index].length; i++) {
                         let cell = document.querySelector(`.cell-${pos[0] + i}${pos[1]}`)
-                        cell.classList.remove("selectedCells")
+                        cell.classList.remove("selectedCell")
                         cell.classList.add("shipCell")
                     }
                 }
@@ -206,63 +220,32 @@ function implementation() {
         btn.classList.add("confirm-btn")
         btn.textContent = "Attack"
         btn.addEventListener("click", () => {
-            // let token = functions.round(pos[0],pos[1])
-            // if(token[0] == "already hit") {
-            //     text.textContent = "Select a different cell"
-            // } else {
-            //     if(token[0] == "miss") {
-            //         selected.classList.add("miss")
-            //     } else if (token[0] == "hit") {
-            //         selected.classList.add("hit")
-            //         text.innerHTML = `Player ${token[0]}`
-            //         return null;
-            //     }else if(token[0] == 'won') {
-            //         text.textContent = "Player Won"
-            //         btn.disabled = true
-            //         return null
-            //     } else {
-            //         selected.classList.add("hit")
-            //         text.textContent = `Computer's ${token[0]}`
-            //         return null;
-            //     }
-            //     btn.disabled = true;
-            //     text.innerHTML = `Player ${token[0]}`
-            //     text.innerHTML += "<br>Computer's turn"
-            //     token[1].forEach(function(item) {
-            //         setTimeout(function() {
-            //             text.innerHTML += `<br>Computer ${item[2]}`
-            //             const comChoice = `${item[0]}${item[1]}`
-            //             const comCell = document.querySelector(`.cell-${comChoice}`)
-            //             if(item[2] == "miss") {
-            //                 comCell.classList.add("miss")
-            //             } else if(item[2] == "hit") {
-            //                 comCell.classList.add("hit")
-            //             }else if(item[2] == "won") {
-            //                 text.textContent = "Computer Won"
-            //                 btn.disabled = true
-            //                 return null
-            //             }  else {
-            //                 text.textContent = `Player's ${item[2]}`
-            //                 comCell.classList.add("hit")
-            //             }
-            //             btn.disabled = false;
-            //         },3000)
-            //     })
-            // }
-            if(isLeftGridDisabled == false) {
-                playerOneGrid.classList.toggle("disable-div")
-                playerTwoGrid.classList.toggle("disable-div")
-                isLeftGridDisabled = true
+            let token = functions.round(pos[0],pos[1])
+            if(token == "miss") {
+                selected.classList.add("miss")
+                if(isLeftGridDisabled == false) {
+                    playerOneGrid.classList.toggle("disable-div")
+                    playerTwoGrid.classList.toggle("disable-div")
+                    isLeftGridDisabled = true
+                } else {
+                    playerOneGrid.classList.toggle("disable-div")
+                    playerTwoGrid.classList.toggle("disable-div")
+                    isLeftGridDisabled = false
+                }
+                text.textContent =  `Miss`
+            } else if (token == "finish") {
+                selected.classList.add("hit")
+                text.textContent =  `${functions.currentPlayer().name} Won`
+                btn.disabled = true
+            } else if (token == 'already hit') {
+                text.textContent = "Select a different cell"
             } else {
-                playerOneGrid.classList.toggle("disable-div")
-                playerTwoGrid.classList.toggle("disable-div")
-                isLeftGridDisabled = false
+                selected.classList.add("hit")
+                text.textContent = token
             }
+            selected.classList.remove("shipCell")
         })
         body.appendChild(btn)
     }
     return {placementPhase, gamePhase}
 }
-
-let start = implementation()
-start.gamePhase()

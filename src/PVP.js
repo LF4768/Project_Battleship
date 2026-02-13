@@ -34,12 +34,11 @@ function controller() {
 
     let token = -1
     const playerShips = function(index,pos1,pos2, axis) {
-        token = currentTurn.board.placeShip(index,pos1,pos2, axis);
+        token = currentPlayer().board.placeShip(index,pos1,pos2, axis);
         if(token == 1) {
             currentPlayer().placed = true
             playerChange()
         }
-        console.log(currentPlayer().board.boardInfo())
 
         if(players[0].placed == true && players[1].placed == true) {
             return "complete"
@@ -51,7 +50,7 @@ function controller() {
 
 
     const playerAttack  =  function(pos1,pos2) {
-        token = opponent().board.attackCood(pos1,pos2);
+        token = currentPlayer().board.attackCood(pos1,pos2);
         return  token
     }
     
@@ -59,26 +58,10 @@ function controller() {
             let currentToken = playerAttack(pos1,pos2)
             if(currentToken == "miss") {
                 playerChange()
-            } else if (currentToken == "won") {
+            } else if (currentToken == "finish") {
                 return `${currentPlayer.name} won!`
             }
             return currentToken
-
-    /**     let playerToken = playerAttack(pos1,pos2)
-        if(playerToken == "hit") {
-            return [playerToken,null,null]
-        }
-        let cpuToken = cpuAttack();
-        let cpuMoves = [];
-        cpuMoves.push(cpuToken)
-        while(cpuToken[2] != "miss") {
-            cpuToken = cpuAttack();
-            while(cpuToken[2] == "already hit") {
-                cpuToken = cpuAttack()
-            } 
-            cpuMoves.push(cpuToken)
-        }
-        return [playerToken,cpuMoves] **/
     }
 
 

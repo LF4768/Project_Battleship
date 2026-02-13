@@ -1,20 +1,33 @@
 const game = require("./PVC")
 const ships = require("./ships")
 import  "./styles.css"
+import { homePage } from "."
 const body = document.querySelector("body")
 
-function implementation() {
+export function pvcImplementation() {
     let functions = game();
     const placementPhase = function() {
+        while(body.firstChild) {
+            body.removeChild(body.firstChild)
+        }        
         let axis = 0;
         let index  = 0
         let selectedCell = []
         let pos = [];
         const grid = document.createElement("div")
+        const top = document.createElement("div")
+        top.classList.add("header")
         const text = document.createElement("p")
         text.classList.add("step-info")
-        body.appendChild(text)
+        const backBtn = document.createElement("button")
+        backBtn.textContent = "Back"
+        backBtn.addEventListener("click", () => {
+            homePage()
+        })
+        top.appendChild(backBtn)
+        top.appendChild(text)
         grid.classList.add("grid")
+        body.appendChild(top)
         body.appendChild(grid)
         for(let i = 0; i < 10; i++) {
             for(let j =  0; j <10; j++) {
@@ -25,7 +38,7 @@ function implementation() {
                     pos[0] = i
                     pos[1] = j
                 if(axis == 0) {
-                    if(pos[1] + ships().shipInfo().length - (index + 2) > 10) {
+                    if(pos[1] + ships().shipInfo()[index].length > 10) {
                         text.textContent = "Not Enough Space"
                     } else {   
                         selectedCell.forEach((item) => {
@@ -38,7 +51,7 @@ function implementation() {
                         }
                     }
                 } else {
-                    if(pos[0] + ships().shipInfo().length - (index + 2) > 10) {
+                    if(pos[0] + ships().shipInfo()[index].length > 10) {
                         text.textContent = "Not Enough Space"
                     } else {
                         selectedCell.forEach((item) => {
@@ -234,6 +247,3 @@ function implementation() {
     }
     return {placementPhase, gamePhase}
 }
-
-let start = implementation()
-start.placementPhase()
