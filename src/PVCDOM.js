@@ -13,13 +13,21 @@ export function pvcImplementation() {
         let axis = 0;
         let index  = 0
         let selectedCell = []
+        let selected = null
         let pos = [];
+        const item = document.createElement("div")
         const grid = document.createElement("div")
         const top = document.createElement("div")
-        top.classList.add("header")
         const text = document.createElement("p")
-        text.classList.add("step-info")
         const backBtn = document.createElement("button")
+        item.classList.add("ship-horizontal")
+        item.setAttribute("draggable", "true")
+        body.appendChild(item)
+        item.addEventListener("dragstart", (e) => {
+            selected = e.target
+        })
+        top.classList.add("header")
+        text.classList.add("step-info")
         backBtn.textContent = "Back"
         backBtn.addEventListener("click", () => {
             homePage()
@@ -34,38 +42,49 @@ export function pvcImplementation() {
                 let cell = document.createElement("div")
                 cell.classList.add(`cell-${i}${j}`)
                 cell.classList.add(`cell`)
-                cell.addEventListener("click",  () =>   {
-                    pos[0] = i
-                    pos[1] = j
-                if(axis == 0) {
-                    if(pos[1] + ships().shipInfo()[index].length > 10) {
-                        text.textContent = "Not Enough Space"
-                    } else {   
-                        selectedCell.forEach((item) => {
-                            item.classList.remove("selectedCell")
-                        })
-                        for(let i = 0; i < ships().shipInfo()[index].length; i++) {
-                            let cell = document.querySelector(`.cell-${pos[0]}${pos[1] + i}`)
-                            cell.classList.add("selectedCell")
-                            selectedCell.push(cell)
-                        }
+                cell.addEventListener("dragover",(e) => {
+                        pos[0] = i
+                        pos[1] = j
+                    e.preventDefault()
+                })
+                
+                cell.addEventListener("drop", () => {
+                    if(pos[1] + 4 < 10) {
+                        cell.appendChild(item)
                     }
-                } else {
-                    if(pos[0] + ships().shipInfo()[index].length > 10) {
-                        text.textContent = "Not Enough Space"
-                    } else {
-                        selectedCell.forEach((item) => {
-                            item.classList.remove("selectedCell")
-                        })
-                        for(let i = 0; i < ships().shipInfo()[index].length; i++) {
-                            let cell = document.querySelector(`.cell-${pos[0] + i}${pos[1]}`)
-                            cell.classList.add("selectedCell")
-                            selectedCell.push(cell)
-                        }
-                    }
-                }
                 })
                 grid.appendChild(cell)
+                // cell.addEventListener("click",  () =>   {
+                //     pos[0] = i
+                //     pos[1] = j
+                // if(axis == 0) {
+                //     if(pos[1] + ships().shipInfo()[index].length > 10) {
+                //         text.textContent = "Not Enough Space"
+                //     } else {   
+                //         selectedCell.forEach((item) => {
+                //             item.classList.remove("selectedCell")
+                //         })
+                //         for(let i = 0; i < ships().shipInfo()[index].length; i++) {
+                //             let cell = document.querySelector(`.cell-${pos[0]}${pos[1] + i}`)
+                //             cell.classList.add("selectedCell")
+                //             selectedCell.push(cell)
+                //         }
+                //     }
+                // } else {
+                //     if(pos[0] + ships().shipInfo()[index].length > 10) {
+                //         text.textContent = "Not Enough Space"
+                //     } else {
+                //         selectedCell.forEach((item) => {
+                //             item.classList.remove("selectedCell")
+                //         })
+                //         for(let i = 0; i < ships().shipInfo()[index].length; i++) {
+                //             let cell = document.querySelector(`.cell-${pos[0] + i}${pos[1]}`)
+                //             cell.classList.add("selectedCell")
+                //             selectedCell.push(cell)
+                //         }
+                //     }
+                // }
+                // })
             }
         } 
         const button = document.createElement("Button")
@@ -75,40 +94,44 @@ export function pvcImplementation() {
         axisButton.classList.add("confirm-btn")
         axisButton.textContent = "Change Direction"
         axisButton.addEventListener("click", () => {
-            if(selectedCell.length == 0) {
-                text.textContent = "Please choose a cell"
-            } else {
-                if(axis == 1) {
-                    if (pos[1] + ships().shipInfo().length - (index + 2) > 10) {
-                        text.textContent = "Not enough space to rotate"
-                        return null;
-                    } else {
-                        selectedCell.forEach((item) => {
-                            item.classList.remove("selectedCell")
-                        })
-                        for(let i = 0; i < ships().shipInfo()[index].length; i++) {
-                            let cell = document.querySelector(`.cell-${pos[0]}${pos[1] + i}`)
-                            cell.classList.add("selectedCell")
-                            selectedCell.push(cell)
-                        }
 
-                    }
-                } else {
-                    if (pos[0] + ships().shipInfo().length - (index + 2) > 10) {
-                        text.textContent = "Not enough space to rotate"
-                        return null;
-                    } else {
-                        selectedCell.forEach((item) => {
-                            item.classList.remove("selectedCell")
-                        })
-                        for(let i = 0; i < ships().shipInfo()[index].length; i++) {
-                            let cell = document.querySelector(`.cell-${pos[0] + i}${pos[1]}`)
-                            cell.classList.add("selectedCell")
-                            selectedCell.push(cell)
-                        }
-                    }
-                }
-            }
+            item.classList.toggle("ship-horizontal")
+            item.classList.toggle("ship-vertical")
+
+            // if(selectedCell.length == 0) {
+            //     text.textContent = "Please choose a cell"
+            // } else {
+            //     if(axis == 1) {
+            //         if (pos[1] + ships().shipInfo().length - (index + 2) > 10) {
+            //             text.textContent = "Not enough space to rotate"
+            //             return null;
+            //         } else {
+            //             selectedCell.forEach((item) => {
+            //                 item.classList.remove("selectedCell")
+            //             })
+            //             for(let i = 0; i < ships().shipInfo()[index].length; i++) {
+            //                 let cell = document.querySelector(`.cell-${pos[0]}${pos[1] + i}`)
+            //                 cell.classList.add("selectedCell")
+            //                 selectedCell.push(cell)
+            //             }
+
+            //         }
+            //     } else {
+            //         if (pos[0] + ships().shipInfo().length - (index + 2) > 10) {
+            //             text.textContent = "Not enough space to rotate"
+            //             return null;
+            //         } else {
+            //             selectedCell.forEach((item) => {
+            //                 item.classList.remove("selectedCell")
+            //             })
+            //             for(let i = 0; i < ships().shipInfo()[index].length; i++) {
+            //                 let cell = document.querySelector(`.cell-${pos[0] + i}${pos[1]}`)
+            //                 cell.classList.add("selectedCell")
+            //                 selectedCell.push(cell)
+            //             }
+            //         }
+            //     }
+            // }
             axis = axis ==  0 ? 1 : 0;
         })
         text.textContent = `Place Your ${ships().shipInfo()[index].name} (${ships().shipInfo()[index].length} spaces)`

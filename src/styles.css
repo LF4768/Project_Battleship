@@ -15,6 +15,23 @@ body {
     
 }
 
+.ship-horizontal {
+    position:absolute;
+    width: 34%;
+    height: 2%;
+    z-index: 1000;
+    background-color: orange;
+    border: 4px blue solid;
+}
+
+.ship-vertical {
+    position:absolute;
+    width: 6.5%;
+    height: 15%;
+    z-index: 1000;
+    background-color: orange;
+    border: 4px blue solid;
+}
 
 .step-info {
     font-size:24px;
