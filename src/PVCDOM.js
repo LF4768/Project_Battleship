@@ -12,20 +12,33 @@ export function pvcImplementation() {
         }        
         let axis = 0;
         let index  = 0
-        let selectedCell = []
+        let start = 0
+        let prevPos = -1
         let selected = null
         let pos = [];
-        const item = document.createElement("div")
         const grid = document.createElement("div")
+        const shipGrid = document.createElement("div")
         const top = document.createElement("div")
         const text = document.createElement("p")
         const backBtn = document.createElement("button")
-        item.classList.add("ship-horizontal")
-        item.setAttribute("draggable", "true")
-        body.appendChild(item)
-        item.addEventListener("dragstart", (e) => {
-            selected = e.target
-        })
+        for(let i =0 ; i < 5; i++) {
+            const item = document.createElement("div")
+            item.classList.add(`item-${i}`)
+            item.classList.add(`item`)
+            item.classList.add("ship-horizontal")
+            for(let j = 0; j < ships().shipInfo()[i].length; j++) {
+                const part = document.createElement("div")
+                part.classList.add("part-horizontal")
+                part.setAttribute("draggable", "true")
+                part.classList.add(`part-${j}`)
+                part.addEventListener("dragstart", (e)=> {
+                    selected = e.target
+                })
+                item.appendChild(part)
+            }
+            shipGrid.appendChild(item) 
+        }
+        shipGrid.classList.add("ships")
         top.classList.add("header")
         text.classList.add("step-info")
         backBtn.textContent = "Back"
@@ -37,20 +50,47 @@ export function pvcImplementation() {
         grid.classList.add("grid")
         body.appendChild(top)
         body.appendChild(grid)
+        body.appendChild(shipGrid)
         for(let i = 0; i < 10; i++) {
             for(let j =  0; j <10; j++) {
                 let cell = document.createElement("div")
                 cell.classList.add(`cell-${i}${j}`)
                 cell.classList.add(`cell`)
                 cell.addEventListener("dragover",(e) => {
-                        pos[0] = i
-                        pos[1] = j
+                    pos[0] = i
+                    pos[1] = j
                     e.preventDefault()
                 })
                 
-                cell.addEventListener("drop", () => {
-                    if(pos[1] + 4 < 10) {
-                        cell.appendChild(item)
+                cell.addEventListener("drop", (e) => {
+                    start = selected.classList.value.split("-")[2]
+                    selected.parentElement.classList.remove("item")
+                    if(axis == 0) {
+                        if (e.target.classList.value.split("-")[2] != undefined) {
+                            pos[1] = pos[1] + Number(e.target.classList.value.split("-")[2]) - start
+                        }else  if(pos[1] != prevPos) {
+                            pos[1] = pos[1] - Number(start)
+                            prevPos = pos[1]
+                        }   else {
+                            pos[1] = prevPos
+                        }
+                        if(pos[1] <= ships().shipInfo()[index].length && pos[1] >= 0) {
+                            let req = document.querySelector(`.cell-${pos[0]}${pos[1]}`)
+                            req.appendChild(selected.parentElement)
+                        }
+                    } else {
+                        if (e.target.classList.value.split("-")[2] != undefined) {
+                            pos[0] = pos[0] + Number(e.target.classList.value.split("-")[2]) - start
+                        } else if(pos[0] != prevPos) {
+                            pos[0] = pos[0] - Number(start)
+                            prevPos = pos[0]
+                        }  else {
+                            pos[0] = prevPos
+                        }
+                        if(pos[0] <= ships().shipInfo()[index].length && pos[0] >= 0) {
+                            let req = document.querySelector(`.cell-${pos[0]}${pos[1]}`)
+                            req.appendChild(selected.parentElement)
+                        }
                     }
                 })
                 grid.appendChild(cell)
@@ -95,8 +135,20 @@ export function pvcImplementation() {
         axisButton.textContent = "Change Direction"
         axisButton.addEventListener("click", () => {
 
-            item.classList.toggle("ship-horizontal")
-            item.classList.toggle("ship-vertical")
+            if(axis == 0) {
+                console.log(selected.parentElement.classList[0].split("-")[1])
+                if(pos[0] + ships().shipInfo()[index].length >= 10) {
+                    text.textContent = "Cannot Rotate"
+                    return null
+                }
+                item.classList.toggle("ship-horizontal")
+                item.classList.toggle("ship-vertical")
+            } else {
+                if(pos[1] + ships().shipInfo()[index].length >= 10) {
+                    text.textContent = "Cannot Rotate"
+                    return null
+                }
+            }
 
             // if(selectedCell.length == 0) {
             //     text.textContent = "Please choose a cell"
@@ -136,34 +188,35 @@ export function pvcImplementation() {
         })
         text.textContent = `Place Your ${ships().shipInfo()[index].name} (${ships().shipInfo()[index].length} spaces)`
         button.addEventListener("click", () => {
-            if(selectedCell.length == 0) {
-                text.textContent = "Please select a block"
-                return null
-            }
+            // if(selectedCell.length == 0) {
+            //     text.textContent = "Please select a block"
+            //     return null
+            // }
+            console.log(selected)
             let token = functions.playerShips(index,pos[0],pos[1], axis)
-            if(token == 0) {
-                selectedCell = []
-                if(axis == 0) {
-                    for(let i = 0; i < ships().shipInfo()[index].length; i++) {
-                        let cell = document.querySelector(`.cell-${pos[0]}${pos[1] + i}`)
-                        cell.classList.add("shipCell")
-                        cell.classList.remove("selectedCell")
-                    }
-                } else {
-                    for(let i = 0; i < ships().shipInfo()[index].length; i++) {
-                        let cell = document.querySelector(`.cell-${pos[0] + i}${pos[1]}`)
-                        cell.classList.remove("selectedCells")
-                        cell.classList.add("shipCell")
-                    }
-                }
-                index++
-                text.textContent = `Place Your ${ships().shipInfo()[index].name} (${ships().shipInfo()[index].length} spaces)`
-            } else if (token == 1) {
-                functions.computerShips();
-                gamePhase()
-            } else {
-                text.textContent = token
-            }
+            // if(token == 0) {
+            //     selectedCell = []
+            //     if(axis == 0) {
+            //         for(let i = 0; i < ships().shipInfo()[index].length; i++) {
+            //             let cell = document.querySelector(`.cell-${pos[0]}${pos[1] + i}`)
+            //             cell.classList.add("shipCell")
+            //             cell.classList.remove("selectedCell")
+            //         }
+            //     } else {
+            //         for(let i = 0; i < ships().shipInfo()[index].length; i++) {
+            //             let cell = document.querySelector(`.cell-${pos[0] + i}${pos[1]}`)
+            //             cell.classList.remove("selectedCells")
+            //             cell.classList.add("shipCell")
+            //         }
+            //     }
+            //     index++
+            //     text.textContent = `Place Your ${ships().shipInfo()[index].name} (${ships().shipInfo()[index].length} spaces)`
+            // } else if (token == 1) {
+            //     functions.computerShips();
+            //     gamePhase()
+            // } else {
+            //     text.textContent = token
+            // }
             axis = 0
         })
         body.appendChild(axisButton)
