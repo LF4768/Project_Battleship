@@ -4,7 +4,6 @@ const board = require("./gameboard")
 function controller() {
     let playerBoard = board();
     let cpuBoard = board();
-    console.log("Player place your ships")
     let token = -1
     const playerShips = function(index,pos1,pos2, axis) {
         token = playerBoard.placeShip(index,pos1,pos2, axis);

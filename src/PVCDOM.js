@@ -14,6 +14,7 @@ export function pvcImplementation() {
         let index  = 0
         let start = 0
         let prevPos = -1
+        let initialSelected = null
         let selected = null
         let pos = [];
         const grid = document.createElement("div")
@@ -31,9 +32,15 @@ export function pvcImplementation() {
                 part.classList.add("part-horizontal")
                 part.setAttribute("draggable", "true")
                 part.classList.add(`part-${j}`)
+                part.style.removeProperty("border")
                 part.addEventListener("dragstart", (e)=> {
                     selected = e.target
+                    if(selected.parentElement != initialSelected) {
+                        axis = 0
+                    }
+                    initialSelected = selected.parentElement
                 })
+                item.style.width = `${ships().shipInfo()[i].length * 5.9}%`
                 item.appendChild(part)
             }
             shipGrid.appendChild(item) 
@@ -60,25 +67,41 @@ export function pvcImplementation() {
                     pos[0] = i
                     pos[1] = j
                     e.preventDefault()
-                })
-                
+                })     
                 cell.addEventListener("drop", (e) => {
                     start = selected.classList.value.split("-")[2]
-                    selected.parentElement.classList.remove("item")
                     if(axis == 0) {
+                        for(let i = 0; i <ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length; i++) {
+                            let cell = document.querySelector(`.cell-${pos[0]}${pos[1] + i}`)
+                            if (cell.classList.contains("shipCell") == true) {
+                                text.textContent = "Ship Already Placed Here"
+                                selected = null
+                                return
+                            }
+                        }
+                        selected.parentElement.style.height = "2%"                      
                         if (e.target.classList.value.split("-")[2] != undefined) {
                             pos[1] = pos[1] + Number(e.target.classList.value.split("-")[2]) - start
-                        }else  if(pos[1] != prevPos) {
-                            pos[1] = pos[1] - Number(start)
+                        }else if(pos[1] != prevPos) {
+                            pos[1] = pos[1] - Number(start) 
                             prevPos = pos[1]
                         }   else {
                             pos[1] = prevPos
                         }
-                        if(pos[1] <= ships().shipInfo()[index].length && pos[1] >= 0) {
+
+                        if(pos[1] + ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length <= 10 && pos[1] >= 0) {
                             let req = document.querySelector(`.cell-${pos[0]}${pos[1]}`)
                             req.appendChild(selected.parentElement)
+                            for(let i = 0; i < ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length; i++) {
+                                let cell = document.querySelector(`.cell-${pos[0]}${pos[1] + i}`)
+                                cell.classList.add("shipCell")
+                            }
                         }
                     } else {
+                        console.log(selected.parentElement.classList[0].split("-")[1])
+                        selected.parentElement.style.height = `${ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length * 3.4}%`
+                        selected.parentElement.style.width = "5%"
+
                         if (e.target.classList.value.split("-")[2] != undefined) {
                             pos[0] = pos[0] + Number(e.target.classList.value.split("-")[2]) - start
                         } else if(pos[0] != prevPos) {
@@ -87,11 +110,12 @@ export function pvcImplementation() {
                         }  else {
                             pos[0] = prevPos
                         }
-                        if(pos[0] <= ships().shipInfo()[index].length && pos[0] >= 0) {
+                        if(pos[0] + ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length <= 10 && pos[0] >= 0) {
                             let req = document.querySelector(`.cell-${pos[0]}${pos[1]}`)
                             req.appendChild(selected.parentElement)
                         }
                     }
+                    selected.parentElement.style.position = "absolute"
                 })
                 grid.appendChild(cell)
                 // cell.addEventListener("click",  () =>   {
@@ -127,27 +151,37 @@ export function pvcImplementation() {
                 // })
             }
         } 
+        const buttonDiv = document.createElement("div")
+        buttonDiv.classList.add("button-div")
         const button = document.createElement("Button")
+        const axisButton = document.createElement("Button")
         button.classList.add("confirm-btn")
         button.textContent = "Confirm"
-        const axisButton = document.createElement("Button")
         axisButton.classList.add("confirm-btn")
         axisButton.textContent = "Change Direction"
         axisButton.addEventListener("click", () => {
-
+            if(selected == null) {
+                text.textContent = "Select a ship"
+                return
+            }
             if(axis == 0) {
-                console.log(selected.parentElement.classList[0].split("-")[1])
-                if(pos[0] + ships().shipInfo()[index].length >= 10) {
+                if(pos[0] + ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length > 10) {
                     text.textContent = "Cannot Rotate"
                     return null
                 }
-                item.classList.toggle("ship-horizontal")
-                item.classList.toggle("ship-vertical")
+                selected.parentElement.style.height = `${ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length * 3.4}%`
+                selected.parentElement.style.width = "5%"
+                selected.parentElement.classList.toggle("ship-horizontal")
+                selected.parentElement.classList.toggle("ship-vertical")
             } else {
-                if(pos[1] + ships().shipInfo()[index].length >= 10) {
+                if(pos[1] + ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length > 10) {
                     text.textContent = "Cannot Rotate"
                     return null
                 }
+                selected.parentElement.classList.toggle("ship-horizontal")
+                selected.parentElement.classList.toggle("ship-vertical")
+                selected.parentElement.style.height = `2%`
+                selected.parentElement.style.width = `${ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length * 5.9}%`
             }
 
             // if(selectedCell.length == 0) {
@@ -219,8 +253,9 @@ export function pvcImplementation() {
             // }
             axis = 0
         })
-        body.appendChild(axisButton)
-        body.appendChild(button)
+        buttonDiv.appendChild(axisButton)
+        buttonDiv.appendChild(button)
+        body.appendChild(buttonDiv)
         
     }
     const gamePhase = function() {    
