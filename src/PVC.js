@@ -7,7 +7,6 @@ function controller() {
     let token = -1
     const playerShips = function(index,pos1,pos2, axis) {
         token = playerBoard.placeShip(index,pos1,pos2, axis);
-        console.log(playerBoard.boardInfo())   
         return token;
     }
     const  computerShips = function() {

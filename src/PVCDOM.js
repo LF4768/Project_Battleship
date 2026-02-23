@@ -14,14 +14,12 @@ export function pvcImplementation() {
         let index  = 0
         let start = 0
         let prevPos = -1
-        let sameShip = false
         let selected = null
         let shipsPlacement = []
         let cells = []
         let pos = [];
         const grid = document.createElement("div")
         const shipGrid = document.createElement("div")
-        const top = document.createElement("div")
         const text = document.createElement("p")
         const backBtn = document.createElement("button")
         for(let i = 0 ; i < 5; i++) {
@@ -32,31 +30,32 @@ export function pvcImplementation() {
             for(let j = 0; j < ships().shipInfo()[i].length; j++) {
                 const part = document.createElement("div")
                 part.classList.add("part-horizontal")
-                part.setAttribute("draggable", "true")
                 part.classList.add(`part-${j}`)
-                part.style.removeProperty("border")
+                part.setAttribute("draggable", "true")
                 part.addEventListener("dragstart", (e)=> {
                     selected = e.target
-                    if(shipsPlacement[i] == undefined) {
-                        axis = 0
-                    }
+                    const shipContainer = e.target.parentElement;
+                    const rect = e.target.getBoundingClientRect();
+                    const offsetX = e.clientX - rect.left + (e.target.offsetWidth * j);
+                    const offsetY = e.clientY - rect.top;
+                    
+                    e.dataTransfer.setDragImage(shipContainer, offsetX, offsetY);
                 })
-                item.style.width = `${ships().shipInfo()[i].length * 5.9}%`
+                item.style.width = `${ships().shipInfo()[i].length * 10}%`
                 item.appendChild(part)
             }
             shipGrid.appendChild(item) 
         }
         shipGrid.classList.add("ships")
-        top.classList.add("header")
         text.classList.add("step-info")
-        backBtn.textContent = "Back"
+        backBtn.textContent = "Back Home"
+        backBtn.classList.add("back-button")
         backBtn.addEventListener("click", () => {
             homePage()
         })
-        top.appendChild(backBtn)
-        top.appendChild(text)
         grid.classList.add("grid")
-        body.appendChild(top)
+        body.appendChild(backBtn)
+        body.appendChild(text)
         body.appendChild(grid)
         body.appendChild(shipGrid)
         for(let i = 0; i < 10; i++) {
@@ -70,8 +69,12 @@ export function pvcImplementation() {
                     e.preventDefault()
                 })     
                 cell.addEventListener("drop", (e) => {
+                    if(selected == null) {
+                        text.textContent = "Please select a ship"
+                        return
+                    }
                     start = selected.classList.value.split("-")[2]
-                    if(axis == 0) {
+                    if(shipsPlacement[selected.parentElement.classList[0].split("-")[1]] == undefined || shipsPlacement[selected.parentElement.classList[0].split("-")[1]].axis == 0) {
                         if (e.target.classList.value.split("-")[2] != undefined) {
                             pos[1] = pos[1] + Number(e.target.classList.value.split("-")[2]) - start
                         }else if(pos[1] != prevPos) {
@@ -80,8 +83,6 @@ export function pvcImplementation() {
                         }   else {
                             pos[1] = prevPos
                         }
-                        
-                        
                         // for(let i = 0; i < ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length; i++) {
                         //     let cell = document.querySelector(`.cell-${pos[0]}${pos[1] + i}`)
                             
@@ -101,7 +102,7 @@ export function pvcImplementation() {
                             let start = 0
                             if(item.index != selected.parentElement.classList[0].split("-")[1]) {
                                 for(const x of item.position) {
-                                    for(let i = 0; i < item.position.length; i++){
+                                    for(let i = 0; i < ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length; i++){
                                         if(`${pos[0]}${pos[1] + i}` == x.classList[0].split("-")[1]) {
                                             flag = 1
                                             text.textContent = "Ship already Placed"
@@ -118,9 +119,8 @@ export function pvcImplementation() {
                         if(flag == 1) {
                             return
                         }
-                        selected.parentElement.style.height = "2%"                      
-
-
+                        
+                        
                         if(pos[1] + ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length <= 10 && pos[1] >= 0) {
                             let req = document.querySelector(`.cell-${pos[0]}${pos[1]}`)
                             req.appendChild(selected.parentElement)
@@ -129,8 +129,9 @@ export function pvcImplementation() {
                                 let cell = document.querySelector(`.cell-${pos[0]}${pos[1] + i}`)
                                 cells.push(cell)
                             }
+                            selected.parentElement.style.height = "2%"                      
                             selected.parentElement.style.position = "absolute"
-                            shipsPlacement[selected.parentElement.classList[0].split("-")[1]] = {position: cells, index : selected.parentElement.classList[0].split("-")[1]}
+                            shipsPlacement[selected.parentElement.classList[0].split("-")[1]] = shipsPlacement[selected.parentElement.classList[0].split("-")[1]] = {position: cells, index : selected.parentElement.classList[0].split("-")[1], x: pos[0], y: pos[1], axis: 0}
                         }
                     } else {
                         // for(let i = 0; i <ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length; i++) {
@@ -165,9 +166,7 @@ export function pvcImplementation() {
                                             text.textContent = "Ship already Placed"
                                             start = 1
                                         }
-                                        console.log(`${pos[0] + i}${pos[1]}`, x.classList[0].split("-")[1])
                                     }
-                                    console.log("----")
                                     if(start == 1) {
                                         break
                                     }
@@ -188,8 +187,8 @@ export function pvcImplementation() {
                                 cells.push(cell)
                             }
                             selected.parentElement.style.position = "absolute"
+                            shipsPlacement[selected.parentElement.classList[0].split("-")[1]] = {position: cells, index : selected.parentElement.classList[0].split("-")[1], x: pos[0], y: pos[1], axis: 1}
                         }
-                        shipsPlacement[selected.parentElement.classList[0].split("-")[1]] = {position: cells, index : selected.parentElement.classList[0].split("-")[1], x: pos[0], y: pos[1], axis: 1}
                     }
                 })
                 grid.appendChild(cell)
@@ -239,7 +238,7 @@ export function pvcImplementation() {
                 text.textContent = "Select a ship"
                 return
             }
-            if(axis == 0) {
+            if(shipsPlacement[selected.parentElement.classList[0].split("-")[1]].axis == 0) {
                 if(pos[0] + ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length > 10) {
                     text.textContent = "Cannot Rotate"
                     return null
@@ -255,9 +254,7 @@ export function pvcImplementation() {
                                     text.textContent = "Ship already Placed"
                                     start = 1
                                 }
-                                console.log(`${pos[0] + i}${pos[1]}`, x.classList[0].split("-")[1])
                             }
-                            console.log("----")
                             if(start == 1) {
                                 break
                             }
@@ -278,7 +275,9 @@ export function pvcImplementation() {
                 selected.parentElement.style.width = "5%"
                 selected.parentElement.classList.toggle("ship-horizontal")
                 selected.parentElement.classList.toggle("ship-vertical")
+                shipsPlacement[selected.parentElement.classList[0].split("-")[1]] = {position: cells, index : selected.parentElement.classList[0].split("-")[1], x: pos[0], y: pos[1], axis: 1}
             } else {
+
                 if(pos[1] + ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length > 10) {
                     text.textContent = "Cannot Rotate"
                     return null
@@ -289,14 +288,12 @@ export function pvcImplementation() {
                     if(item.index != selected.parentElement.classList[0].split("-")[1]) {
                         for(const x of item.position) {
                             for(let i = 0; i < ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length; i++){
-                                if(`${pos[0] + i}${pos[1]}` == x.classList[0].split("-")[1]) {
+                                if(`${pos[0]}${pos[1] + i}` == x.classList[0].split("-")[1]) {
                                     flag = 1
                                     text.textContent = "Ship already Placed"
                                     start = 1
                                 }
-                                console.log(`${pos[0] + i}${pos[1]}`, x.classList[0].split("-")[1])
                             }
-                            console.log("----")
                             if(start == 1) {
                                 break
                             }
@@ -316,8 +313,9 @@ export function pvcImplementation() {
                 selected.parentElement.classList.toggle("ship-vertical")
                 selected.parentElement.style.height = `2%`
                 selected.parentElement.style.width = `${ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length * 5.9}%`
+                shipsPlacement[selected.parentElement.classList[0].split("-")[1]] = {position: cells, index : selected.parentElement.classList[0].split("-")[1], x: pos[0], y: pos[1], axis: 0}
             }
-            shipsPlacement[selected.parentElement.classList[0].split("-")[1]] = {position: cells, index : selected.parentElement.classList[0].split("-")[1], x: pos[0], y: pos[1], axis: 1}
+            axis = axis ==  0 ? 1 : 0;
 
             // if(selectedCell.length == 0) {
             //     text.textContent = "Please choose a cell"
@@ -353,16 +351,22 @@ export function pvcImplementation() {
             //         }
             //     }
             // }
-            axis = axis ==  0 ? 1 : 0;
         })
-        text.textContent = `Place Your ${ships().shipInfo()[index].name} (${ships().shipInfo()[index].length} spaces)`
+        text.textContent = `Place Your Ships`
         button.addEventListener("click", () => {
             // if(selectedCell.length == 0) {
             //     text.textContent = "Please select a block"
             //     return null
             // }
-            console.log(selected)
-            let token = functions.playerShips(index,pos[0],pos[1], axis)
+            if(shipsPlacement.length != 5) {
+                text.textContent = "Place all ships"
+            } else {
+                for(let i = 0; i < shipsPlacement.length; i++){
+                    functions.playerShips(Number(shipsPlacement[i].index),shipsPlacement[i].x,shipsPlacement[i].y,shipsPlacement[i].axis)
+                }
+                functions.computerShips()
+                gamePhase()
+            }
             // if(token == 0) {
             //     selectedCell = []
             //     if(axis == 0) {
@@ -386,7 +390,6 @@ export function pvcImplementation() {
             // } else {
             //     text.textContent = token
             // }
-            axis = 0
         })
         buttonDiv.appendChild(axisButton)
         buttonDiv.appendChild(button)
@@ -399,19 +402,27 @@ export function pvcImplementation() {
         while(body.firstChild) {
             body.removeChild(body.firstChild)
         }
+        const backBtn = document.createElement("button")
+        backBtn.textContent = "Back Home"
+        backBtn.classList.add("back-button")
+        backBtn.addEventListener("click", () => {
+            homePage()
+        })
+        body.appendChild(backBtn)
         const text = document.createElement("p")
+        text.classList.add("step-info")
         text.textContent = "Select the cell and click the attack button"
         body.appendChild(text)
         const content = document.createElement("div")
         content.classList.add("content")
         const playerGrid = document.createElement("div")
-        playerGrid.classList.add("grid")
+        playerGrid.classList.add("player-one-grid")
         const comGrid = document.createElement("div")
-        comGrid.classList.add("grid")
+        comGrid.classList.add("player-two-grid")
         for(let i = 0; i < 10; i++) {
             for(let j =  0; j <10; j++) {
                 let cell = document.createElement("div")
-                cell.classList.add("cell")
+                cell.classList.add("player-two-cell")
                 cell.addEventListener("click", (item) =>{
                     pos[0] = i
                     pos[1] = j 
@@ -428,7 +439,7 @@ export function pvcImplementation() {
         for(let i = 0; i < 10; i++) {
             for(let j =  0; j <10; j++) {
                 let cell = document.createElement("div")
-                cell.classList.add('cell')
+                cell.classList.add('player-one-cell')
                 cell.classList.add(`cell-${i}${j}`)
                 playerGrid.appendChild(cell)
                 
@@ -465,12 +476,18 @@ export function pvcImplementation() {
                 }
                 btn.disabled = true;
                 text.innerHTML = `Player ${token[0]}`
-                text.innerHTML += "<br>Computer's turn"
-                token[1].forEach(function(item) {
-                    setTimeout(function() {
-                        text.innerHTML += `<br>Computer ${item[2]}`
+                console.log(token)
+                setTimeout(() => {
+                    text.innerHTML = "Computer choosing his move"
+                }, 1500)
+                const delay = 1500
+                let finalIndex = 0
+                token[1].forEach(function(item,index) {
+                    setTimeout(() => {
+                        text.innerHTML = `Computer ${item[2]}`
                         const comChoice = `${item[0]}${item[1]}`
                         const comCell = document.querySelector(`.cell-${comChoice}`)
+                        finalIndex = index
                         if(item[2] == "miss") {
                             comCell.classList.add("miss")
                         } else if(item[2] == "hit") {
@@ -483,9 +500,12 @@ export function pvcImplementation() {
                             text.textContent = `Player's ${item[2]}`
                             comCell.classList.add("hit")
                         }
-                        btn.disabled = false;
-                    },3000)
+                    },delay * (index + 1))
                 })
+                setTimeout(() => {
+                    btn.disabled = false;
+                    text.textContent = "Player's Turn"
+                }, delay * (finalIndex + 2))
             }
         }
         )
