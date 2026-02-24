@@ -11,7 +11,6 @@ export function pvcImplementation() {
             body.removeChild(body.firstChild)
         }        
         let axis = 0;
-        let index  = 0
         let start = 0
         let prevPos = -1
         let selected = null
@@ -35,13 +34,20 @@ export function pvcImplementation() {
                 part.addEventListener("dragstart", (e)=> {
                     selected = e.target
                     const shipContainer = e.target.parentElement;
+                    let offsetX = 0
+                    let offsetY = 0
                     const rect = e.target.getBoundingClientRect();
-                    const offsetX = e.clientX - rect.left + (e.target.offsetWidth * j);
-                    const offsetY = e.clientY - rect.top;
-                    
+                    if(shipsPlacement[shipContainer.classList[0].split("-")[1]] == null || shipsPlacement[shipContainer.classList[0].split("-")[1]].axis == 0) {
+                        offsetX = e.clientX - rect.left + (e.target.offsetWidth * j);
+                        offsetY = e.clientY - rect.top;
+                    } else {
+                        offsetX = e.clientX - rect.left ;
+                        offsetY = e.clientY - rect.top + (e.target.offsetHeight * j);
+                    }
                     e.dataTransfer.setDragImage(shipContainer, offsetX, offsetY);
+                
                 })
-                item.style.width = `${ships().shipInfo()[i].length * 10}%`
+                item.style.width = `${ships().shipInfo()[i].length * 8}%`
                 item.appendChild(part)
             }
             shipGrid.appendChild(item) 
@@ -129,7 +135,9 @@ export function pvcImplementation() {
                                 let cell = document.querySelector(`.cell-${pos[0]}${pos[1] + i}`)
                                 cells.push(cell)
                             }
-                            selected.parentElement.style.height = "2%"                      
+                            selected.parentElement.style.height = "2.6%" 
+                            selected.parentElement.style.width = `${ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length * 4.8}%`                     
+                            selected.parentElement.style.margin = "0px";        
                             selected.parentElement.style.position = "absolute"
                             shipsPlacement[selected.parentElement.classList[0].split("-")[1]] = shipsPlacement[selected.parentElement.classList[0].split("-")[1]] = {position: cells, index : selected.parentElement.classList[0].split("-")[1], x: pos[0], y: pos[1], axis: 0}
                         }
@@ -143,8 +151,8 @@ export function pvcImplementation() {
                         //     }
                         // }
 
-                        selected.parentElement.style.height = `${ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length * 3.4}%`
-                        selected.parentElement.style.width = "5%"
+                        selected.parentElement.style.height = `${ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length * 4.4}%`
+                        selected.parentElement.style.width = "4%"
 
                         if (e.target.classList.value.split("-")[2] != undefined) {
                             pos[0] = pos[0] + Number(e.target.classList.value.split("-")[2]) - start
@@ -271,8 +279,8 @@ export function pvcImplementation() {
                     let cell = document.querySelector(`.cell-${pos[0] + i}${pos[1]}`)
                     cells.push(cell)
                 }
-                selected.parentElement.style.height = `${ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length * 3.4}%`
-                selected.parentElement.style.width = "5%"
+                selected.parentElement.style.height = `${ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length * 4.4}%`
+                selected.parentElement.style.width = "4%"
                 selected.parentElement.classList.toggle("ship-horizontal")
                 selected.parentElement.classList.toggle("ship-vertical")
                 shipsPlacement[selected.parentElement.classList[0].split("-")[1]] = {position: cells, index : selected.parentElement.classList[0].split("-")[1], x: pos[0], y: pos[1], axis: 1}
@@ -311,8 +319,8 @@ export function pvcImplementation() {
                 }
                 selected.parentElement.classList.toggle("ship-horizontal")
                 selected.parentElement.classList.toggle("ship-vertical")
-                selected.parentElement.style.height = `2%`
-                selected.parentElement.style.width = `${ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length * 5.9}%`
+                selected.parentElement.style.height = `2.6%`
+                selected.parentElement.style.width = `${ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length * 4.8}%`
                 shipsPlacement[selected.parentElement.classList[0].split("-")[1]] = {position: cells, index : selected.parentElement.classList[0].split("-")[1], x: pos[0], y: pos[1], axis: 0}
             }
             axis = axis ==  0 ? 1 : 0;
@@ -399,6 +407,8 @@ export function pvcImplementation() {
     const gamePhase = function() {    
         let pos = []  
         let selected = ""
+        let playerOneHits = [[],[],[],[],[]]
+        let playerTwoHits = [[],[],[],[],[]]
         while(body.firstChild) {
             body.removeChild(body.firstChild)
         }
@@ -423,6 +433,7 @@ export function pvcImplementation() {
             for(let j =  0; j <10; j++) {
                 let cell = document.createElement("div")
                 cell.classList.add("player-two-cell")
+                cell.classList.add(`player-two-cell-${i}${j}`)
                 cell.addEventListener("click", (item) =>{
                     pos[0] = i
                     pos[1] = j 
@@ -440,7 +451,7 @@ export function pvcImplementation() {
             for(let j =  0; j <10; j++) {
                 let cell = document.createElement("div")
                 cell.classList.add('player-one-cell')
-                cell.classList.add(`cell-${i}${j}`)
+                cell.classList.add(`player-one-cell-${i}${j}`)
                 playerGrid.appendChild(cell)
                 
             }
@@ -455,57 +466,81 @@ export function pvcImplementation() {
         btn.textContent = "Attack"
         btn.addEventListener("click", () => {
             let token = functions.round(pos[0],pos[1])
-            if(token[0] == "already hit") {
+            if(token[0][0] == "already hit") {
                 text.textContent = "Select a different cell"
             } else {
                 selected.classList.remove("shipCell")
-                if(token[0] == "miss") {
+                if(token[0][0] == "miss") {
                     selected.classList.add("miss")
                 } else if (token[0] == "hit") {
+                    playerOneHits[token[1]].push(document.querySelector(`.player-two-cell-${pos[0]}${pos[1]}`))
                     selected.classList.add("hit")
                     text.innerHTML = `Player ${token[0]}`
                     return null;
-                }else if(token[0] == 'won') {
+                }else if(token[0][0] == 'won') {
+                    selected.classList.add("hit")
+                    playerOneHits[token[0][1]].push(document.querySelector(`.player-two-cell-${pos[0]}${pos[1]}`))
+                    playerOneHits[token[0][1]].forEach((item) => {
+                        item.classList.add("player-two-destroyed")
+                    })
                     text.textContent = "Player Won"
-                    btn.disabled = true
                     return null
                 } else {
                     selected.classList.add("hit")
-                    text.textContent = `Computer's ${token[0]}`
+                    playerOneHits[token[0][1]].push(document.querySelector(`.player-two-cell-${pos[0]}${pos[1]}`))
+                    playerOneHits[token[0][1]].forEach((item) => {
+                        item.classList.add("player-two-destroyed")
+                    })
+                    text.textContent = `Computer's ${token[0][0]}`
                     return null;
                 }
                 btn.disabled = true;
-                text.innerHTML = `Player ${token[0]}`
-                console.log(token)
+                text.innerHTML = `Player ${token[0][0]}`
                 setTimeout(() => {
-                    text.innerHTML = "Computer choosing his move"
-                }, 1500)
-                const delay = 1500
-                let finalIndex = 0
+                    text.innerHTML = "Computer's Turn"
+                    document.querySelector("body").classList.add("player-two-body")
+                    document.querySelector(".step-info").classList.add("player-two-step")
+                    btn.disabled = true
+                    backBtn.disabled = true
+                }, 1000)
+                const delay = 2000
+                let finalIndex = token[1].length
                 token[1].forEach(function(item,index) {
                     setTimeout(() => {
-                        text.innerHTML = `Computer ${item[2]}`
+                        text.innerHTML = `Computer ${item[2][0]}`
                         const comChoice = `${item[0]}${item[1]}`
-                        const comCell = document.querySelector(`.cell-${comChoice}`)
-                        finalIndex = index
-                        if(item[2] == "miss") {
+                        const comCell = document.querySelector(`.player-one-cell-${comChoice}`)
+                        if(item[2][0] == "miss") {
                             comCell.classList.add("miss")
-                        } else if(item[2] == "hit") {
+                        } else if(item[2][0] == "hit") {
+                            playerTwoHits[item[2][1]].push(comCell)
                             comCell.classList.add("hit")
-                        }else if(item[2] == "won") {
+                        }else if(item[2][0] == "won") {
+                            playerTwoHits[item[2][1]].push(comCell)
+                            playerTwoHits[item[2][1]].forEach((item) => {
+                                item.classList.add("player-one-destroyed")
+                            })
+                            comCell.classList.add("hit")
                             text.textContent = "Computer Won"
                             btn.disabled = true
                             return null
                         }  else {
-                            text.textContent = `Player's ${item[2]}`
+                            text.textContent = `Player's ${item[2][0]}`
+                            playerTwoHits[item[2][1]].push(comCell)
+                            playerTwoHits[item[2][1]].forEach((item) => {
+                                item.classList.add("player-one-destroyed")
+                            })
                             comCell.classList.add("hit")
                         }
-                    },delay * (index + 1))
+                    },delay + (index * 1000))
                 })
                 setTimeout(() => {
                     btn.disabled = false;
+                    backBtn.disabled = false;
+                    document.querySelector("body").classList.remove("player-two-body")
+                    document.querySelector(".step-info").classList.remove("player-two-step")
                     text.textContent = "Player's Turn"
-                }, delay * (finalIndex + 2))
+                }, delay + (finalIndex * 1000))
             }
         }
         )

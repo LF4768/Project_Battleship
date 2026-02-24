@@ -34,15 +34,17 @@ function controller() {
 
     const round = function(pos1,pos2) {
         let playerToken = playerAttack(pos1,pos2)
-        if(playerToken == "hit") {
-            return [playerToken,null,null]
+        if(playerToken[0] == "hit") {
+            return [playerToken[0],playerToken[1],null,null]
         }
         let cpuToken = cpuAttack();
         let cpuMoves = [];
-        cpuMoves.push(cpuToken)
-        while(cpuToken[2] != "miss") {
+        if(cpuToken[2][0] != "already hit") {
+            cpuMoves.push(cpuToken)
+        }
+        while(cpuToken[2][0] != "miss") {
             cpuToken = cpuAttack();
-            while(cpuToken[2] == "already hit") {
+            while(cpuToken[2][0] == "already hit") {
                 cpuToken = cpuAttack()
             } 
             cpuMoves.push(cpuToken)

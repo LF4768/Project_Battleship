@@ -20,21 +20,22 @@ function gameboard() {
         if(x >= 10 || y >= 10) {
             return board;   
         } else { 
+            let index = board[x][y]
             if (board[x][y] == null) {
-                return "already hit"
+                return ["already hit",index]
             } else if (board[x][y] == 5) {
                 board[x][y] = null;
-                return "miss"
+                return ["miss", index]
             } else {
                 let shipName = ships.hit(board[x][y]);
                 board[x][y] = null;
                 if(ships.shipInfo()[6] == 5) {
-                    return "won";  
+                    return ["won", index];  
                 }
                 if(shipName == 0) {
-                    return "hit"
+                    return ["hit", index]
                 } else {
-                    return `${shipName} Sunk`
+                    return [`${shipName} Sunk`, index]
                 }
             }
         }
