@@ -1,11 +1,17 @@
-const game = require("./PVC")
-const ships = require("./ships")
 import  "./styles.css"
 import { homePage } from "."
+import image0 from "./ships/item-1.png"
+
+const game = require("./PVC")
+const ships = require("./ships")
 const body = document.querySelector("body")
+const transparentPixel = new Image();
+transparentPixel.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
 
 export function pvcImplementation() {
     let functions = game();
+
     const placementPhase = function() {
         while(body.firstChild) {
             body.removeChild(body.firstChild)
@@ -22,8 +28,11 @@ export function pvcImplementation() {
         const text = document.createElement("p")
         const backBtn = document.createElement("button")
         for(let i = 0 ; i < 5; i++) {
+            const img0 = document.createElement("img")
+            img0.src = image0
             const item = document.createElement("div")
             item.classList.add(`item-${i}`)
+            item.appendChild(img0)
             item.classList.add(`item`)
             item.classList.add("ship-horizontal")
             for(let j = 0; j < ships().shipInfo()[i].length; j++) {
@@ -31,23 +40,68 @@ export function pvcImplementation() {
                 part.classList.add("part-horizontal")
                 part.classList.add(`part-${j}`)
                 part.setAttribute("draggable", "true")
-                part.addEventListener("dragstart", (e)=> {
-                    selected = e.target
+                part.addEventListener("dragstart", (e) => {
+                    selected = e.target;
                     const shipContainer = e.target.parentElement;
-                    let offsetX = 0
-                    let offsetY = 0
-                    const rect = e.target.getBoundingClientRect();
-                    if(shipsPlacement[shipContainer.classList[0].split("-")[1]] == null || shipsPlacement[shipContainer.classList[0].split("-")[1]].axis == 0) {
-                        offsetX = e.clientX - rect.left + (e.target.offsetWidth * j);
-                        offsetY = e.clientY - rect.top;
+                    const shipIndex = shipContainer.classList[0].split("-")[1];
+                    const shipLength = ships().shipInfo()[shipIndex].length;
+                    const isVertical = shipContainer.classList.contains("ship-vertical");
+                    
+                    // 1. Get exact grid cell dimensions for the horizontal shadow
+                    const grid = document.querySelector(".grid");
+                    const cellRect = grid.getBoundingClientRect();
+                    const cellW = cellRect.width / 10;
+                    const cellH = cellRect.height / 10;
+
+                    if (isVertical) {
+                        // 2. Remove shadow completely for vertical orientation
+                        // Use the transparentPixel already defined in your PVCDOM.js
+                        e.dataTransfer.setDragImage(transparentPixel, 0, 0);
                     } else {
-                        offsetX = e.clientX - rect.left ;
-                        offsetY = e.clientY - rect.top + (e.target.offsetHeight * j);
+                        // 3. Keep the "Slim" shadow logic for horizontal orientation
+                        const ghost = document.createElement("div");
+                        const gWidth = cellW * shipLength;
+                        const gHeight = cellH;
+
+                        ghost.style.cssText = `
+                            width: ${gWidth}px !important;
+                            height: ${gHeight}px !important;
+                            position: absolute !important;
+                            top: -5000px !important;
+                            left: -5000px !important;
+                            background: none !important;
+                        `;
+
+                        const ghostImg = document.createElement("img");
+                        ghostImg.src = shipContainer.querySelector("img").src;
+                        
+                        // Force horizontal slimness
+                        ghostImg.style.cssText = `
+                            width: 100% !important;
+                            height: ${gHeight * 8}px !important;
+                            position: absolute !important;
+                            top: -${gHeight * 3.5}px !important;
+                            left: 0 !important;
+                            opacity: 0.5 !important;
+                            object-fit: contain !important;
+                        `;
+                        
+                        ghost.appendChild(ghostImg);
+                        document.body.appendChild(ghost);
+
+                        // Calculate horizontal offset
+                        const offsetX = (cellW * j) + (cellW / 2);
+                        const offsetY = (cellH / 2) + (cellH * 3.5); 
+
+                        e.dataTransfer.setDragImage(ghost, offsetX, offsetY);
+                        setTimeout(() => ghost.remove(), 0);
                     }
-                    e.dataTransfer.setDragImage(shipContainer, offsetX, offsetY);
-                
+                });
+                // Add a dragend listener to remove the highlight
+                part.addEventListener("dragend", (e) => {
+                    e.target.parentElement.classList.remove("dragging-active");
                 })
-                item.style.width = `${ships().shipInfo()[i].length * 8}%`
+                item.style.width = `${ships().shipInfo()[i].length * 9}%`
                 item.appendChild(part)
             }
             shipGrid.appendChild(item) 
@@ -139,6 +193,11 @@ export function pvcImplementation() {
                             selected.parentElement.style.width = `${ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length * 4.8}%`                     
                             selected.parentElement.style.margin = "0px";        
                             selected.parentElement.style.position = "absolute"
+                            let img = selected.parentElement.childNodes[0]
+                            img.style.height = "400%"
+                            img.style.width = `110%`
+                            img.style.top = `21px`
+                            img.style.left = `${ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length * 26}px`
                             shipsPlacement[selected.parentElement.classList[0].split("-")[1]] = shipsPlacement[selected.parentElement.classList[0].split("-")[1]] = {position: cells, index : selected.parentElement.classList[0].split("-")[1], x: pos[0], y: pos[1], axis: 0}
                         }
                     } else {
@@ -280,7 +339,13 @@ export function pvcImplementation() {
                     cells.push(cell)
                 }
                 selected.parentElement.style.height = `${ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length * 4.4}%`
+                
                 selected.parentElement.style.width = "4%"
+                let img = selected.parentElement.childNodes[0]
+                img.style.width = `${90  * ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length }%`
+                img.style.height = `${177 - (ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length * 20)}%`
+                img.style.top = `${36 + ((ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length -2) * 20)}px`
+                img.style.left = "15px"
                 selected.parentElement.classList.toggle("ship-horizontal")
                 selected.parentElement.classList.toggle("ship-vertical")
                 shipsPlacement[selected.parentElement.classList[0].split("-")[1]] = {position: cells, index : selected.parentElement.classList[0].split("-")[1], x: pos[0], y: pos[1], axis: 1}
@@ -321,6 +386,11 @@ export function pvcImplementation() {
                 selected.parentElement.classList.toggle("ship-vertical")
                 selected.parentElement.style.height = `2.6%`
                 selected.parentElement.style.width = `${ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length * 4.8}%`
+                let img = selected.parentElement.childNodes[0]
+                img.style.height = "400%"
+                img.style.width = `110%`
+                img.style.top = `21px`
+                img.style.left = `${ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length * 26}px`
                 shipsPlacement[selected.parentElement.classList[0].split("-")[1]] = {position: cells, index : selected.parentElement.classList[0].split("-")[1], x: pos[0], y: pos[1], axis: 0}
             }
             axis = axis ==  0 ? 1 : 0;
