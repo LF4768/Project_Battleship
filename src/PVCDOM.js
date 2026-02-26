@@ -11,8 +11,10 @@ transparentPixel.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAA
 
 export function pvcImplementation() {
     let functions = game();
+    
 
     const placementPhase = function() {
+        body.style.justifyContent = "space-between"
         while(body.firstChild) {
             body.removeChild(body.firstChild)
         }        
@@ -107,10 +109,11 @@ export function pvcImplementation() {
             shipGrid.appendChild(item) 
         }
         shipGrid.classList.add("ships")
-        text.classList.add("step-info")
+        text.classList.add("step-info-pvc")
         backBtn.textContent = "Back Home"
         backBtn.classList.add("back-button")
         backBtn.addEventListener("click", () => {
+            body.style.justifyContent = "space-evenly"
             homePage()
         })
         grid.classList.add("grid")
@@ -195,9 +198,9 @@ export function pvcImplementation() {
                             selected.parentElement.style.position = "absolute"
                             let img = selected.parentElement.childNodes[0]
                             img.style.height = "400%"
-                            img.style.width = `110%`
+                            img.style.width = `100%`
                             img.style.top = `21px`
-                            img.style.left = `${ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length * 26}px`
+                            img.style.left = `${54}%`
                             shipsPlacement[selected.parentElement.classList[0].split("-")[1]] = shipsPlacement[selected.parentElement.classList[0].split("-")[1]] = {position: cells, index : selected.parentElement.classList[0].split("-")[1], x: pos[0], y: pos[1], axis: 0}
                         }
                     } else {
@@ -293,7 +296,6 @@ export function pvcImplementation() {
             }
         } 
         const buttonDiv = document.createElement("div")
-        buttonDiv.classList.add("button-div")
         const button = document.createElement("Button")
         const axisButton = document.createElement("Button")
         button.classList.add("confirm-btn")
@@ -342,10 +344,10 @@ export function pvcImplementation() {
                 
                 selected.parentElement.style.width = "4%"
                 let img = selected.parentElement.childNodes[0]
-                img.style.width = `${90  * ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length }%`
+                img.style.width = `${36  * ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length }px`
                 img.style.height = `${177 - (ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length * 20)}%`
                 img.style.top = `${36 + ((ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length -2) * 20)}px`
-                img.style.left = "15px"
+                img.style.left = "33%"
                 selected.parentElement.classList.toggle("ship-horizontal")
                 selected.parentElement.classList.toggle("ship-vertical")
                 shipsPlacement[selected.parentElement.classList[0].split("-")[1]] = {position: cells, index : selected.parentElement.classList[0].split("-")[1], x: pos[0], y: pos[1], axis: 1}
@@ -388,9 +390,9 @@ export function pvcImplementation() {
                 selected.parentElement.style.width = `${ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length * 4.8}%`
                 let img = selected.parentElement.childNodes[0]
                 img.style.height = "400%"
-                img.style.width = `110%`
+                img.style.width = `100%`
                 img.style.top = `21px`
-                img.style.left = `${ships().shipInfo()[selected.parentElement.classList[0].split("-")[1]].length * 26}px`
+                img.style.left = `${54}%`
                 shipsPlacement[selected.parentElement.classList[0].split("-")[1]] = {position: cells, index : selected.parentElement.classList[0].split("-")[1], x: pos[0], y: pos[1], axis: 0}
             }
             axis = axis ==  0 ? 1 : 0;

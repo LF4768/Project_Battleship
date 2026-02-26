@@ -5,12 +5,14 @@ function controller() {
         {
             name: "player one",
             board: board(),
-            placed: false
+            placed: false,
+            index: 0
         },
         {
             name: "player two",
             board: board(),
-            placed: false
+            placed: false,
+            index: 1
         }
     ]
 
@@ -54,19 +56,18 @@ function controller() {
         return  token
     }
     
-        const round = function(pos1,pos2) {
-            let currentToken = playerAttack(pos1,pos2)
-            if(currentToken == "miss") {
-                playerChange()
-            } else if (currentToken == "finish") {
-                return `${currentPlayer.name} won!`
-            }
-            return currentToken
+    const round = function(pos1,pos2) {
+        let currentToken = playerAttack(pos1,pos2)
+        console.log(currentToken)
+        if(currentToken[0] == "miss") {
+            playerChange()
+        }
+        return currentToken
     }
 
 
 
-    return {playerShips,playerAttack, round,currentPlayer}
+    return {playerShips,playerAttack, round,currentPlayer, opponent}
 }
 
 module.exports = controller;

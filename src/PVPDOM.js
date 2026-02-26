@@ -7,26 +7,30 @@ const body = document.querySelector("body")
 export function pvpImplementation() {
     let functions = game();
     const placementPhase = function() {
+        body.style.justifyContent = "space-between"
         while(body.firstChild) {
             body.removeChild(body.firstChild)
         }
         let axis = 0;
         let index  = 0
+        let turn = 0;
         let selectedCell = []
         let pos = [];
         const grid = document.createElement("div")
         const top = document.createElement("div")
                 top.classList.add("header")
                 const text = document.createElement("p")
-                text.classList.add("step-info")
+                text.classList.add("step-info-pvp")
                 const backBtn = document.createElement("button")
-                backBtn.textContent = "Back"
+                backBtn.textContent = "Back Home"
+                backBtn.classList.add("back-button")
                 backBtn.addEventListener("click", () => {
+                    body.style.justifyContent = "space-evenly"
                     homePage()
                 })
-                top.appendChild(backBtn)
+                body.appendChild(backBtn)
                 top.appendChild(text)
-                grid.classList.add("grid")
+                grid.classList.add("player-one-grid")
                 body.appendChild(top)
                 body.appendChild(grid)
         for(let i = 0; i < 10; i++) {
@@ -47,6 +51,9 @@ export function pvpImplementation() {
                         for(let i = 0; i < ships().shipInfo()[index].length; i++) {
                             let cell = document.querySelector(`.cell-${pos[0]}${pos[1] + i}`)
                             cell.classList.add("selectedCell")
+                            if(turn == 1) {
+                                cell.classList.add("player-two")
+                            }
                             selectedCell.push(cell)
                         }
                     }
@@ -61,6 +68,9 @@ export function pvpImplementation() {
                         for(let i = 0; i < ships().shipInfo()[index].length; i++) {
                             let cell = document.querySelector(`.cell-${pos[0] + i}${pos[1]}`)
                             cell.classList.add("selectedCell")
+                            if(turn == 1) {
+                                cell.classList.add("player-two")
+                            }
                             selectedCell.push(cell)
                         }
                     }
@@ -69,6 +79,7 @@ export function pvpImplementation() {
                 grid.appendChild(cell)
             }
         } 
+        const buttonDiv = document.createElement("div")
         const button = document.createElement("Button")
         button.classList.add("confirm-btn")
         button.textContent = "Confirm"
@@ -90,6 +101,9 @@ export function pvpImplementation() {
                         for(let i = 0; i < ships().shipInfo()[index].length; i++) {
                             let cell = document.querySelector(`.cell-${pos[0]}${pos[1] + i}`)
                             cell.classList.add("selectedCell")
+                            if(turn == 1) {
+                                cell.classList.add("player-two")
+                            }
                             selectedCell.push(cell)
                         }
 
@@ -105,6 +119,9 @@ export function pvpImplementation() {
                         for(let i = 0; i < ships().shipInfo()[index].length; i++) {
                             let cell = document.querySelector(`.cell-${pos[0] + i}${pos[1]}`)
                             cell.classList.add("selectedCell")
+                            if(turn == 1) {
+                                cell.classList.add("player-two")
+                            }
                             selectedCell.push(cell)
                         }
                     }
@@ -112,7 +129,7 @@ export function pvpImplementation() {
             }
             axis = axis ==  0 ? 1 : 0;
         })
-        text.textContent = `Place Your ${ships().shipInfo()[index].name} (${ships().shipInfo()[index].length} spaces)`
+        text.textContent = `${functions.currentPlayer().name} place your ${ships().shipInfo()[index].name}`
         button.addEventListener("click", () => {
             if(selectedCell.length == 0) {
                 text.textContent = "Please select a block"
@@ -135,11 +152,12 @@ export function pvpImplementation() {
                     }
                 }
                 index++
-                text.textContent = `Place Your ${ships().shipInfo()[index].name} (${ships().shipInfo()[index].length} spaces)`
+                text.textContent = `${functions.currentPlayer().name} place your ${ships().shipInfo()[index].name}`
             } else if (token == "complete") {
                 gamePhase()
             } else if (token == 1) {
                 index = 0;
+                turn = 1;
                 let cells = document.querySelectorAll(".shipCell")
                 cells.forEach((item) => {
                     item.classList.remove("shipCell")
@@ -147,38 +165,55 @@ export function pvpImplementation() {
                 for(const item of selectedCell) {
                     item.classList.remove("selectedCell")
                 }
-                console.log(selectedCell)
+                text.textContent = `${functions.currentPlayer().name} place your ${ships().shipInfo()[index].name}`
+                body.classList.add("player-two-body")
+                text.classList.add("player-two-step")
+                grid.classList.toggle("player-one-grid")
+                grid.classList.toggle("player-two-grid")
+                button.classList.toggle("player-two-confirm-btn")
+                axisButton.classList.toggle("player-two-confirm-btn")
+                backBtn.classList.toggle("player-two-confirm-btn")
             } else {
                 text.textContent = token
             }
-            axis = 0
         })
-        body.appendChild(axisButton)
-        body.appendChild(button)
+        buttonDiv.appendChild(axisButton)
+        buttonDiv.appendChild(button)
+        body.appendChild(buttonDiv)
         
     }
     const gamePhase = function() {    
         let pos = []  
+        let playerOneHits = [[],[],[],[],[],0]
+        let playerTwoHits = [[],[],[],[],[],0]
         let selected = ""
         let isLeftGridDisabled = false
         while(body.firstChild) {
             body.removeChild(body.firstChild)
         }
+        body.classList.toggle("player-two-body")
+        const backBtn = document.createElement("button")
+        backBtn.textContent = "Back Home"
+        backBtn.classList.add("back-button")
+        backBtn.addEventListener("click", () => {
+            homePage()
+        })
+        body.appendChild(backBtn)
         const text = document.createElement("p")
+        text.classList.add("step-info-pvp")
         body.appendChild(text)
         const content = document.createElement("div")
         content.classList.add("content")
         const playerTwoGrid = document.createElement("div")
-        playerTwoGrid.classList.add("grid")
         const playerOneGrid = document.createElement("div")
-        playerOneGrid.classList.add("playerOneGrid")
-        playerOneGrid.classList.add("grid")
+        playerOneGrid.classList.add("player-one-grid")
         playerOneGrid.classList.add("disable-div")
-        playerTwoGrid.classList.add("playerTwoGrid")
+        playerTwoGrid.classList.add("player-two-grid")
         for(let i = 0; i < 10; i++) {
             for(let j =  0; j <10; j++) {
                 let cell = document.createElement("div")
-                cell.classList.add('player-two-cell')
+                cell.classList.add('player-one-cell')
+                cell.classList.add(`player-one-cell-${i}${j}`)
                 cell.classList.add('cell') 
                 cell.addEventListener("click", (item) =>{
                     pos[0] = i
@@ -196,7 +231,8 @@ export function pvpImplementation() {
         for(let i = 0; i < 10; i++) {
             for(let j =  0; j <10; j++) {
                 let cell = document.createElement("div")
-                cell.classList.add('player-one-cell')
+                cell.classList.add('player-two-cell')
+                cell.classList.add(`player-two-cell-${i}${j}`)
                 cell.classList.add('cell')
                 cell.addEventListener("click", (item) =>{
                     pos[0] = i
@@ -220,9 +256,18 @@ export function pvpImplementation() {
         btn.classList.add("confirm-btn")
         btn.textContent = "Attack"
         btn.addEventListener("click", () => {
+            if(pos[0] == -1 ) {
+                text.textContent = "Please select a cell"
+                return
+            }
             let token = functions.round(pos[0],pos[1])
-            if(token == "miss") {
+            console.log(token)
+            if(token[0] == "miss") {
                 selected.classList.add("miss")
+                body.classList.toggle("player-two-body")
+                text.classList.toggle("player-two-step")
+                btn.classList.toggle("player-two-confirm-btn")
+                backBtn.classList.toggle("player-two-confirm-btn")
                 if(isLeftGridDisabled == false) {
                     playerOneGrid.classList.toggle("disable-div")
                     playerTwoGrid.classList.toggle("disable-div")
@@ -232,18 +277,46 @@ export function pvpImplementation() {
                     playerTwoGrid.classList.toggle("disable-div")
                     isLeftGridDisabled = false
                 }
-                text.textContent =  `Miss`
-            } else if (token == "finish") {
-                selected.classList.add("hit")
-                text.textContent =  `${functions.currentPlayer().name} Won`
-                btn.disabled = true
-            } else if (token == 'already hit') {
+                text.textContent =  `${functions.opponent().name} Miss`
+            }  else if (token[0] == 'already hit') {
                 text.textContent = "Select a different cell"
-            } else {
+            } else if (token[0] == "hit"){
+                if(functions.currentPlayer().index == 0) {
+                    playerOneHits[token[1]].push(document.querySelector(`.player-two-cell-${pos[0]}${pos[1]}`))
+                } else {
+                    playerTwoHits[token[1]].push(document.querySelector(`.player-one-cell-${pos[0]}${pos[1]}`))
+                }
                 selected.classList.add("hit")
-                text.textContent = token
+                text.textContent = `${functions.currentPlayer().name} Hit`
+            } else {
+                if(functions.currentPlayer().index == 0) {
+                    playerOneHits[token[1]].push(document.querySelector(`.player-two-cell-${pos[0]}${pos[1]}`))
+                    playerOneHits[token[1]].forEach((item) => {
+                        item.classList.remove("hit")
+                        item.classList.add("player-two-destroyed")
+                    })
+                    playerOneHits[5]++
+                } else {
+                    playerTwoHits[token[1]].push(document.querySelector(`.player-one-cell-${pos[0]}${pos[1]}`))
+                    playerTwoHits[token[1]].forEach((item) => {
+                        item.classList.remove("hit")
+                        item.classList.add("player-one-destroyed")
+                    })
+                    playerTwoHits[5]++
+                }
+                if(playerOneHits[5] == 5) {
+                    text.textContent = `Player One Won!`
+                    btn.disabled = true
+                } else if (playerTwoHits[5] == 5) {
+                    text.textContent = `Player One Won!`
+                    btn.disabled = true
+                }
+
+                selected.classList.add("hit")
+                text.textContent = functions.currentPlayer().name + " " + token[0] 
             }
             selected.classList.remove("shipCell")
+            pos[0] = -1
         })
         body.appendChild(btn)
     }

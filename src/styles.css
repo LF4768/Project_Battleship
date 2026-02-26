@@ -1,19 +1,62 @@
 body {
     height:95vh;
-    width:100%;
+    width:95%;
     padding:10px;
     display:flex;
     flex-direction:column;
-    justify-content: space-between;    
+    justify-content: space-evenly;    
     align-items:center;
     background-color: rgba(186, 113, 40, 0.952);
-    transition: background-color 0.6s ease-in;
+    transition: background-color 0.4s ease-in;
 }
+
+.title {
+    font-size:15rem;
+    font-weight: bolder;
+    margin-top:-6rem;
+    text-shadow: 3px 0 rgb(239, 186, 133), 0px 2px rgb(239, 186, 133), 4px 3px rgb(239, 186, 133), 0 -2px rgb(239, 186, 133),
+             1px 1px rgb(239, 186, 133), -1px -1px rgb(239, 186, 133), 1px -1px rgb(239, 186, 133), -1px 1px rgb(239, 186, 133);
+    margin-bottom:-1rem;
+    color:rgb(60, 31, 2);
+    user-select: none;
+    letter-spacing: 8px;
+}
+
+
+.button-div {
+    display: flex;
+    width:60%;
+    height:8%;
+    justify-content: space-between;
+}
+
+
+.mode-button {
+    padding: 13px;
+    font-size:20px;
+    width:15rem;
+    background-color: rgb(76, 40, 4);
+    border: 2px solid rgb(30, 16, 1);
+    box-shadow: 0px 0px 8px black;
+    color:rgb(241, 178, 115);
+    font-weight:bold;
+    border-radius: 15px;
+    transition: background-color 0.6s ease-in;
+    transition: color 0.6s ease-in;
+}
+
+.mode-button:hover {
+    background-color: rgb(241, 178, 115);
+    color: rgb(76, 40, 4);
+    transition: background-color 0.1s ease-in;
+    transition: color 0.1s ease-in;
+}
+
 
 
 .player-two-body {
     background-color: rgb(1 80 114 / 83%);
-    transition: background-color 0.7s ease-in;
+    transition: background-color 0.4s ease-in;
 }
 
 
@@ -135,7 +178,7 @@ body {
 }
 
 
-.step-info {
+.step-info-pvc {
     font-size:4rem;
     font-weight: bold;
     margin-top:-0.5rem;
@@ -143,6 +186,17 @@ body {
     text-align: center;
     word-spacing: 10px;
     letter-spacing: 3px;
+    color:rgb(60, 31, 2);
+    transition: color 0.7s ease-in;
+    user-select: none;
+}
+
+.step-info-pvp {
+    font-size:3rem;
+    font-weight: bold;
+    margin-top:-0.5rem;
+    margin-bottom:-1rem;
+    text-align: center;
     color:rgb(60, 31, 2);
     transition: color 0.7s ease-in;
     user-select: none;
@@ -206,17 +260,28 @@ body {
 }
 
 
+.player-two-confirm-btn {
+    color: rgb(79, 182, 198);
+    background-color: rgba(33, 84, 116, 0.888);
+    transition: background-color 0.4s ease-in;
+    transition: color 0.1s ease-in;
+}
+
+.player-two-confirm-btn:hover {
+    background-color: rgb(79, 182, 198);
+    color: rgba(10, 59, 89, 0.888);
+    transition: background-color 0.1s ease-in;
+    transition: color 0.1s ease-in;
+}
+
 .content {
     display:flex;
     height: 70%;
     width: 90%;
 }
 
-.buttonDiv {
-    display: flex;
-    width:100%;
-    height:10%;
-}
+
+
 
 
 .miss {
@@ -232,17 +297,22 @@ body {
     background-color: lightblue;
 }
 
+.selectedCell.player-two {
+    background-color: rgb(241, 178, 115);
+}
+
 .shipCell {
     background-color: blue;
 }
 
-.disable-div {
-    pointer-events: none;
+.shipCell.selectedCell {
+    background-color: red;
 }
 
 
+
 .player-one-grid {
-    height:80%;
+    height:70%;
     width:50%;
     margin: 10px;
     border:solid 4px rgb(139, 80, 18);
@@ -261,7 +331,7 @@ body {
 }
 
 .player-two-grid {
-    height:80%;
+    height:70%;
     width:50%;
     margin: 10px;
     border:solid 4px rgb(6, 7, 105);
@@ -272,6 +342,14 @@ body {
     grid-template-columns: repeat(10,1fr);
     grid-template-rows: repeat(10,1fr);
 }
+
+.disable-div {
+    pointer-events: none;
+    background-color: #000000c9;
+    transition: background-color 0.5s ease-in;
+    z-index: 1;
+}
+
 
 .player-two-cell {
     border: 2px solid rgba(33, 84, 116, 0.888) ;
@@ -287,3 +365,6 @@ body {
 .player-two-destroyed {
     background-color: rgb(255 193 0);
 }
+
+
+
