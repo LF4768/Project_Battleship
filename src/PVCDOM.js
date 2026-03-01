@@ -488,11 +488,12 @@ export function pvcImplementation() {
         backBtn.textContent = "Back Home"
         backBtn.classList.add("back-button")
         backBtn.addEventListener("click", () => {
+            body.style.justifyContent = "space-evenly"
             homePage()
         })
         body.appendChild(backBtn)
         const text = document.createElement("p")
-        text.classList.add("step-info")
+        text.classList.add("step-info-pvc")
         text.textContent = "Select the cell and click the attack button"
         body.appendChild(text)
         const content = document.createElement("div")
@@ -571,7 +572,7 @@ export function pvcImplementation() {
                 setTimeout(() => {
                     text.innerHTML = "Computer's Turn"
                     document.querySelector("body").classList.add("player-two-body")
-                    document.querySelector(".step-info").classList.add("player-two-step")
+                    document.querySelector(".step-info-pvc").classList.add("player-two-step")
                     btn.disabled = true
                     backBtn.disabled = true
                 }, 1000)
@@ -610,7 +611,7 @@ export function pvcImplementation() {
                     btn.disabled = false;
                     backBtn.disabled = false;
                     document.querySelector("body").classList.remove("player-two-body")
-                    document.querySelector(".step-info").classList.remove("player-two-step")
+                    document.querySelector(".step-info-pvc").classList.remove("player-two-step")
                     text.textContent = "Player's Turn"
                 }, delay + (finalIndex * 1000))
             }

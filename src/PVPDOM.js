@@ -25,6 +25,7 @@ export function pvpImplementation() {
                 backBtn.textContent = "Back Home"
                 backBtn.classList.add("back-button")
                 backBtn.addEventListener("click", () => {
+                    body.classList.remove("player-two-body")
                     body.style.justifyContent = "space-evenly"
                     homePage()
                 })
@@ -196,6 +197,8 @@ export function pvpImplementation() {
         backBtn.textContent = "Back Home"
         backBtn.classList.add("back-button")
         backBtn.addEventListener("click", () => {
+            body.classList.remove("player-two-body")
+            body.style.justifyContent = "space-evenly"
             homePage()
         })
         body.appendChild(backBtn)

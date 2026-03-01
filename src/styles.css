@@ -347,7 +347,6 @@ body {
     pointer-events: none;
     background-color: #000000c9;
     transition: background-color 0.5s ease-in;
-    z-index: 1;
 }
 
 
